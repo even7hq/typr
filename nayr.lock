@@ -170,10 +170,29 @@
     fast-wrap-ansi: ^0.2.0
     sisteransi: ^1.0.5
 
+@colors/colors@1.6.0:
+  version: 1.6.0
+  resolved: https://registry.npmjs.org/@colors/colors/-/colors-1.6.0.tgz
+  integrity: sha512-Ir+AOibqzrIsL6ajt3Rz3LskB7OiMVHqltZmspbW/TJuTVuyOMirVqAkjfY6JISiLHgyNqicAC8AyHHGzNd/dA==
+
+@colors/colors@1.6.1, @colors/colors@^1.6.0:
+  version: 1.6.1
+  resolved: https://registry.npmjs.org/@colors/colors/-/colors-1.6.1.tgz
+  integrity: sha512-dTmUJzXSuayBK+hZydEaXd2mhx61qWQwkwaBBY6LyEOVx/L9aQU5ac8eFNEsd9nrD1+zb9zvDCphLSe8g1F4Qw==
+
 @ctrl/tinycolor@4.2.0, @ctrl/tinycolor@^4.0.4:
   version: 4.2.0
   resolved: https://registry.npmjs.org/@ctrl/tinycolor/-/tinycolor-4.2.0.tgz
   integrity: sha512-kzyuwOAQnXJNLS9PSyrk0CWk35nWJW/zl/6KvnTBMFK65gm7U1/Z5BqjxeapjZCIhQcM/DsrEmcbRwDyXyXK4A==
+
+@dabh/diagnostics@2.0.9, @dabh/diagnostics@^2.0.8:
+  version: 2.0.9
+  resolved: https://registry.npmjs.org/@dabh/diagnostics/-/diagnostics-2.0.9.tgz
+  integrity: sha512-R6siwR65Hm+3yfgP7o8DKhNvputQAwfoz9zTc3kyDudnomj2/BcLmD+uGQQPICjuFUp8ounPBU+jmKsocwVVAg==
+  dependencies:
+    @so-ric/colorspace: ^1.1.6
+    enabled: 2.0.x
+    kuler: ^2.0.0
 
 @emnapi/core@1.10.0:
   version: 1.10.0
@@ -703,6 +722,101 @@
     @nodelib/fs.scandir: 2.1.5
     fastq: ^1.6.0
 
+@opentelemetry/api-logs@0.57.2, @opentelemetry/api-logs@^0.57.0:
+  version: 0.57.2
+  resolved: https://registry.npmjs.org/@opentelemetry/api-logs/-/api-logs-0.57.2.tgz
+  integrity: sha512-uIX52NnTM0iBh84MShlpouI7UKqkZ7MrUszTmaypHBu4r7NofznSnQRfJ+uUeDtQDj6w8eFGg5KBLDAwAPz1+A==
+  dependencies:
+    @opentelemetry/api: ^1.3.0
+
+@opentelemetry/api@1.10.0, @opentelemetry/api@^1.3.0, @opentelemetry/api@^1.9.0:
+  version: 1.10.0
+  resolved: https://registry.npmjs.org/@opentelemetry/api/-/api-1.10.0.tgz
+  integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==
+
+@opentelemetry/core@1.30.1, @opentelemetry/core@^1.30.0:
+  version: 1.30.1
+  resolved: https://registry.npmjs.org/@opentelemetry/core/-/core-1.30.1.tgz
+  integrity: sha512-OOCM2C/QIURhJMuKaekP3TRBxBKxG/TWWA0TL2J6nXUtDnuCtccy49LUJF8xPFXMX+0LMcxFpCo8M9cGY1W6rQ==
+  dependencies:
+    @opentelemetry/semantic-conventions: 1.28.0
+
+@opentelemetry/exporter-logs-otlp-http@0.57.2, @opentelemetry/exporter-logs-otlp-http@^0.57.0:
+  version: 0.57.2
+  resolved: https://registry.npmjs.org/@opentelemetry/exporter-logs-otlp-http/-/exporter-logs-otlp-http-0.57.2.tgz
+  integrity: sha512-0rygmvLcehBRp56NQVLSleJ5ITTduq/QfU7obOkyWgPpFHulwpw2LYTqNIz5TczKZuy5YY+5D3SDnXZL1tXImg==
+  dependencies:
+    @opentelemetry/api-logs: 0.57.2
+    @opentelemetry/core: 1.30.1
+    @opentelemetry/otlp-exporter-base: 0.57.2
+    @opentelemetry/otlp-transformer: 0.57.2
+    @opentelemetry/sdk-logs: 0.57.2
+
+@opentelemetry/otlp-exporter-base@0.57.2:
+  version: 0.57.2
+  resolved: https://registry.npmjs.org/@opentelemetry/otlp-exporter-base/-/otlp-exporter-base-0.57.2.tgz
+  integrity: sha512-XdxEzL23Urhidyebg5E6jZoaiW5ygP/mRjxLHixogbqwDy2Faduzb5N0o/Oi+XTIJu+iyxXdVORjXax+Qgfxag==
+  dependencies:
+    @opentelemetry/core: 1.30.1
+    @opentelemetry/otlp-transformer: 0.57.2
+
+@opentelemetry/otlp-transformer@0.57.2:
+  version: 0.57.2
+  resolved: https://registry.npmjs.org/@opentelemetry/otlp-transformer/-/otlp-transformer-0.57.2.tgz
+  integrity: sha512-48IIRj49gbQVK52jYsw70+Jv+JbahT8BqT2Th7C4H7RCM9d0gZ5sgNPoMpWldmfjvIsSgiGJtjfk9MeZvjhoig==
+  dependencies:
+    @opentelemetry/api-logs: 0.57.2
+    @opentelemetry/core: 1.30.1
+    @opentelemetry/resources: 1.30.1
+    @opentelemetry/sdk-logs: 0.57.2
+    @opentelemetry/sdk-metrics: 1.30.1
+    @opentelemetry/sdk-trace-base: 1.30.1
+    protobufjs: ^7.3.0
+
+@opentelemetry/resources@1.30.1, @opentelemetry/resources@^1.30.0:
+  version: 1.30.1
+  resolved: https://registry.npmjs.org/@opentelemetry/resources/-/resources-1.30.1.tgz
+  integrity: sha512-5UxZqiAgLYGFjS4s9qm5mBVo433u+dSPUFWVWXmLAD4wB65oMCoXaJP1KJa9DIYYMeHu3z4BZcStG3LC593cWA==
+  dependencies:
+    @opentelemetry/core: 1.30.1
+    @opentelemetry/semantic-conventions: 1.28.0
+
+@opentelemetry/sdk-logs@0.57.2, @opentelemetry/sdk-logs@^0.57.0:
+  version: 0.57.2
+  resolved: https://registry.npmjs.org/@opentelemetry/sdk-logs/-/sdk-logs-0.57.2.tgz
+  integrity: sha512-TXFHJ5c+BKggWbdEQ/inpgIzEmS2BGQowLE9UhsMd7YYlUfBQJ4uax0VF/B5NYigdM/75OoJGhAV3upEhK+3gg==
+  dependencies:
+    @opentelemetry/api-logs: 0.57.2
+    @opentelemetry/core: 1.30.1
+    @opentelemetry/resources: 1.30.1
+
+@opentelemetry/sdk-metrics@1.30.1:
+  version: 1.30.1
+  resolved: https://registry.npmjs.org/@opentelemetry/sdk-metrics/-/sdk-metrics-1.30.1.tgz
+  integrity: sha512-q9zcZ0Okl8jRgmy7eNW3Ku1XSgg3sDLa5evHZpCwjspw7E8Is4K/haRPDJrBcX3YSn/Y7gUvFnByNYEKQNbNog==
+  dependencies:
+    @opentelemetry/core: 1.30.1
+    @opentelemetry/resources: 1.30.1
+
+@opentelemetry/sdk-trace-base@1.30.1:
+  version: 1.30.1
+  resolved: https://registry.npmjs.org/@opentelemetry/sdk-trace-base/-/sdk-trace-base-1.30.1.tgz
+  integrity: sha512-jVPgBbH1gCy2Lb7X0AVQ8XAfgg0pJ4nvl8/IiQA6nxOsPvS+0zMJaFSs2ltXe0J6C8dqjcnpyqINDJmU30+uOg==
+  dependencies:
+    @opentelemetry/core: 1.30.1
+    @opentelemetry/resources: 1.30.1
+    @opentelemetry/semantic-conventions: 1.28.0
+
+@opentelemetry/semantic-conventions@1.28.0:
+  version: 1.28.0
+  resolved: https://registry.npmjs.org/@opentelemetry/semantic-conventions/-/semantic-conventions-1.28.0.tgz
+  integrity: sha512-lp4qAiMTD4sNWW4DbKLBkfiMZ4jbAboJIGOQr5DvciMRI494OapieI9qiODpOt0XBr1LjIDy1xAGAnVs5supTA==
+
+@opentelemetry/semantic-conventions@1.45.0, @opentelemetry/semantic-conventions@^1.28.0:
+  version: 1.45.0
+  resolved: https://registry.npmjs.org/@opentelemetry/semantic-conventions/-/semantic-conventions-1.45.0.tgz
+  integrity: sha512-aOP45mbcOKbQVvFWfQmgoOPT8R2iwbbbgl83k4CujGV9BrJhFr3qG55MFpwFs4YLabpuW3HhzUY9eQxPlDqaZw==
+
 @oslojs/encoding@1.1.0, @oslojs/encoding@^1.1.0:
   version: 1.1.0
   resolved: https://registry.npmjs.org/@oslojs/encoding/-/encoding-1.1.0.tgz
@@ -762,6 +876,53 @@
   version: 1.5.2
   resolved: https://registry.npmjs.org/@pagefind/windows-x64/-/windows-x64-1.5.2.tgz
   integrity: sha512-Fa2Iyw7kaDRzGMfNYNUXNW2zbL5FQVDgSOcbDHdzBrDEdpqOqg8TcZ68F22ol6NJ9IGzvUdmeyZypLW5dyhqsg==
+
+@protobufjs/aspromise@1.1.2, @protobufjs/aspromise@^1.1.1, @protobufjs/aspromise@^1.1.2:
+  version: 1.1.2
+  resolved: https://registry.npmjs.org/@protobufjs/aspromise/-/aspromise-1.1.2.tgz
+  integrity: sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==
+
+@protobufjs/base64@1.1.2, @protobufjs/base64@^1.1.2:
+  version: 1.1.2
+  resolved: https://registry.npmjs.org/@protobufjs/base64/-/base64-1.1.2.tgz
+  integrity: sha512-AZkcAA5vnN/v4PDqKyMR5lx7hZttPDgClv83E//FMNhR2TMcLUhfRUBHCmSl0oi9zMgDDqRUJkSxO3wm85+XLg==
+
+@protobufjs/codegen@2.0.5, @protobufjs/codegen@^2.0.5:
+  version: 2.0.5
+  resolved: https://registry.npmjs.org/@protobufjs/codegen/-/codegen-2.0.5.tgz
+  integrity: sha512-zgXFLzW3Ap33e6d0Wlj4MGIm6Ce8O89n/apUaGNB/jx+hw+ruWEp7EwGUshdLKVRCxZW12fp9r40E1mQrf/34g==
+
+@protobufjs/eventemitter@1.1.1, @protobufjs/eventemitter@^1.1.1:
+  version: 1.1.1
+  resolved: https://registry.npmjs.org/@protobufjs/eventemitter/-/eventemitter-1.1.1.tgz
+  integrity: sha512-vW1GmwMZNnL+gMRaovlh9yZX74kc+TTU3FObkkurpMaRtBfLP3ldjS9KQWlwZgraRE0+dheEEoAxdzcJQ8eXZg==
+
+@protobufjs/fetch@1.1.1, @protobufjs/fetch@^1.1.1:
+  version: 1.1.1
+  resolved: https://registry.npmjs.org/@protobufjs/fetch/-/fetch-1.1.1.tgz
+  integrity: sha512-GpptLrs57adMSuHi3VNj0mAF8dwh36LMaYF6XyJ6JMWlVsc+t42tm1HSEDmOs3A8fC9yyeisgLhsTVQokOZ0zw==
+  dependencies:
+    @protobufjs/aspromise: ^1.1.1
+
+@protobufjs/float@1.0.2, @protobufjs/float@^1.0.2:
+  version: 1.0.2
+  resolved: https://registry.npmjs.org/@protobufjs/float/-/float-1.0.2.tgz
+  integrity: sha512-Ddb+kVXlXst9d+R9PfTIxh1EdNkgoRe5tOX6t01f1lYWOvJnSPDBlG241QLzcyPdoNTsblLUdujGSE4RzrTZGQ==
+
+@protobufjs/path@1.1.2, @protobufjs/path@^1.1.2:
+  version: 1.1.2
+  resolved: https://registry.npmjs.org/@protobufjs/path/-/path-1.1.2.tgz
+  integrity: sha512-6JOcJ5Tm08dOHAbdR3GrvP+yUUfkjG5ePsHYczMFLq3ZmMkAD98cDgcT2iA1lJ9NVwFd4tH/iSSoe44YWkltEA==
+
+@protobufjs/pool@1.1.0, @protobufjs/pool@^1.1.0:
+  version: 1.1.0
+  resolved: https://registry.npmjs.org/@protobufjs/pool/-/pool-1.1.0.tgz
+  integrity: sha512-0kELaGSIDBKvcgS4zkjz1PeddatrjYcmMWOlAuAPwAeccUrPHdUqo/J6LiymHHEiJT5NrF1UVwxY14f+fy4WQw==
+
+@protobufjs/utf8@1.1.2, @protobufjs/utf8@^1.1.1:
+  version: 1.1.2
+  resolved: https://registry.npmjs.org/@protobufjs/utf8/-/utf8-1.1.2.tgz
+  integrity: sha512-b1UQwcEZ4yCnMCD8DAL1VlbvBJE9/IX4FTIp7BG1xYpf29SLazLSrqUkj4w7Y5y7cCVP6E5tcqqcI0xemPkHug==
 
 @rolldown/binding-android-arm64@1.0.0-rc.8:
   version: 1.0.0-rc.8
@@ -1048,6 +1209,14 @@
   resolved: https://registry.npmjs.org/@shikijs/vscode-textmate/-/vscode-textmate-10.0.2.tgz
   integrity: sha512-83yeghZ2xxin3Nj8z1NMd/NCuca+gsYXswywDy5bHvwlWL8tpTQmzGeUuHd9FC3E/SBEMvzJRwWEOz5gGes9Qg==
 
+@so-ric/colorspace@1.1.6, @so-ric/colorspace@^1.1.6:
+  version: 1.1.6
+  resolved: https://registry.npmjs.org/@so-ric/colorspace/-/colorspace-1.1.6.tgz
+  integrity: sha512-/KiKkpHNOBgkFJwu9sh48LkHSMYGyuTcSFK/qMBdnOAlrRJzRSXAOFB5qwzaVQuDl8wAvHVMkaASQDReTahxuw==
+  dependencies:
+    color: ^5.0.2
+    text-hex: 1.0.x
+
 @sveltejs/acorn-typescript@1.0.10, @sveltejs/acorn-typescript@^1.0.10:
   version: 1.0.10
   resolved: https://registry.npmjs.org/@sveltejs/acorn-typescript/-/acorn-typescript-1.0.10.tgz
@@ -1059,6 +1228,13 @@
   integrity: sha512-RoBvJ2X0wuKlWFIjrwffGw1IqZHKQqzIchKaadZZfnNpsAYp2mM0h36JtPCjNDAHGgYez/15uMBpfGwchhiMgg==
   dependencies:
     tslib: ^2.4.0
+
+@types/better-sqlite3@7.6.13, @types/better-sqlite3@^7.6.13:
+  version: 7.6.13
+  resolved: https://registry.npmjs.org/@types/better-sqlite3/-/better-sqlite3-7.6.13.tgz
+  integrity: sha512-NMv9ASNARoKksWtsq/SHakpYAYnhBrQgGD8zkLYk/jaK8jUGn08CfEdTRgYhMypUQAfzSP8W6gNLe0q19/t4VA==
+  dependencies:
+    @types/node: *
 
 @types/chai@5.2.3, @types/chai@^5.2.2:
   version: 5.2.3
@@ -1138,7 +1314,7 @@
   dependencies:
     @types/unist: *
 
-@types/node@20.19.41, @types/node@^20.0.0:
+@types/node@20.19.41, @types/node@>=13.7.0, @types/node@^20.0.0:
   version: 20.19.41
   resolved: https://registry.yarnpkg.com/@types/node/-/node-20.19.41.tgz
   integrity: sha512-ECymXOukMnOoVkC2bb1Vc/w/836DXncOg5m8Xj1RH7xSHZJWNYY6Zh7EH477vcnD5egKNNfy2RpNOmuChhFPgQ==
@@ -1165,6 +1341,11 @@
   integrity: sha512-rO73L89PJxeYM3s3pPPjiPgVVcymqU490g0YO5n5By0k2Erzj6tay/4lr1CHAAU4JyOWd1rpQ8bCf6cZfHU96A==
   dependencies:
     @types/node: *
+
+@types/triple-beam@1.3.5, @types/triple-beam@^1.3.2:
+  version: 1.3.5
+  resolved: https://registry.npmjs.org/@types/triple-beam/-/triple-beam-1.3.5.tgz
+  integrity: sha512-6WaYesThRMCl19iryMYP7/x2OVgCtbIVflDGFpWnb9irXI3UjYE4AzmYuiUKY1AJstGijoY+MgUszMgRxIYTYw==
 
 @types/trusted-types@2.0.7, @types/trusted-types@^2.0.7:
   version: 2.0.7
@@ -1697,6 +1878,11 @@ astro@6.3.3, astro@^6.2.2:
   optionalDependencies:
     sharp: ^0.34.0
 
+async@3.2.6, async@^3.2.3:
+  version: 3.2.6
+  resolved: https://registry.npmjs.org/async/-/async-3.2.6.tgz
+  integrity: sha512-htCUDlxyyCLMgaM3xXg0C0LW2xqfuQ6p05pCEIsXuyQ+a1koYKTuBMzRNwmybfLgvJDMd0r1LTn4+E0Ti6C2AA==
+
 axobject-query@4.1.0, axobject-query@^4.1.0:
   version: 4.1.0
   resolved: https://registry.npmjs.org/axobject-query/-/axobject-query-4.1.0.tgz
@@ -1717,6 +1903,11 @@ balanced-match@4.0.4, balanced-match@^4.0.2:
   resolved: https://registry.npmjs.org/balanced-match/-/balanced-match-4.0.4.tgz
   integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==
 
+base64-js@1.5.1, base64-js@^1.3.1:
+  version: 1.5.1
+  resolved: https://registry.npmjs.org/base64-js/-/base64-js-1.5.1.tgz
+  integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==
+
 bcp-47-match@2.0.3, bcp-47-match@^2.0.0:
   version: 2.0.3
   resolved: https://registry.npmjs.org/bcp-47-match/-/bcp-47-match-2.0.3.tgz
@@ -1730,6 +1921,30 @@ bcp-47@2.1.0, bcp-47@^2.1.0:
     is-alphabetical: ^2.0.0
     is-alphanumerical: ^2.0.0
     is-decimal: ^2.0.0
+
+better-sqlite3@11.10.0, better-sqlite3@^11.10.0:
+  version: 11.10.0
+  resolved: https://registry.npmjs.org/better-sqlite3/-/better-sqlite3-11.10.0.tgz
+  integrity: sha512-EwhOpyXiOEL/lKzHz9AW1msWFNzGc/z+LzeB3/jnFJpxu+th2yqvzsSWas1v9jgs9+xiXJcD5A8CJxAG2TaghQ==
+  dependencies:
+    bindings: ^1.5.0
+    prebuild-install: ^7.1.1
+
+bindings@1.5.0, bindings@^1.5.0:
+  version: 1.5.0
+  resolved: https://registry.npmjs.org/bindings/-/bindings-1.5.0.tgz
+  integrity: sha512-p2q/t/mhvuOj/UeLlV6566GD/guowlr0hHxClI0W9m7MWYkL1F0hLo+0Aexs9HSPCtR1SXQ0TD3MMKrXZajbiQ==
+  dependencies:
+    file-uri-to-path: 1.0.0
+
+bl@4.1.0, bl@^4.0.3:
+  version: 4.1.0
+  resolved: https://registry.npmjs.org/bl/-/bl-4.1.0.tgz
+  integrity: sha512-1W07cM9gS6DcLperZfFSj+bWLtaPGSOHWhPiGzXmvVJbRLdG82sH/Kn8EtW1VqWVA54AKf2h5k5BbnIbwF3h6w==
+  dependencies:
+    buffer: ^5.5.0
+    inherits: ^2.0.4
+    readable-stream: ^3.4.0
 
 boolbase@1.0.0, boolbase@^1.0.0:
   version: 1.0.0
@@ -1764,6 +1979,14 @@ braces@3.0.3, braces@^3.0.3:
   integrity: sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA==
   dependencies:
     fill-range: ^7.1.1
+
+buffer@5.7.1, buffer@^5.5.0:
+  version: 5.7.1
+  resolved: https://registry.npmjs.org/buffer/-/buffer-5.7.1.tgz
+  integrity: sha512-EHcyIPBQ4BSGlvjB16k5KgAJ27CIsHY/2JBmCRReo48y9rQ3MaUzWX3KVlBa4U7MyX02HdVj0K7C3WaB3ju7FQ==
+  dependencies:
+    base64-js: ^1.3.1
+    ieee754: ^1.1.13
 
 cac@6.7.14, cac@^6.7.14:
   version: 6.7.14
@@ -1836,6 +2059,11 @@ chokidar@5.0.0, chokidar@^5.0.0:
   dependencies:
     readdirp: ^5.0.0
 
+chownr@1.1.4, chownr@^1.1.1:
+  version: 1.1.4
+  resolved: https://registry.npmjs.org/chownr/-/chownr-1.1.4.tgz
+  integrity: sha512-jJ0bqzaylmJtVnNgzTeSOs8DPavpbYgEr/b0YL8/2GO3xJEhInFmhKMUnEJQjZumK7KXGFhUy89PrsJWlakBVg==
+
 ci-info@4.4.0, ci-info@^4.4.0:
   version: 4.4.0
   resolved: https://registry.npmjs.org/ci-info/-/ci-info-4.4.0.tgz
@@ -1858,10 +2086,37 @@ color-convert@2.0.1, color-convert@^2.0.1:
   dependencies:
     color-name: ~1.1.4
 
+color-convert@3.1.3, color-convert@^3.1.3:
+  version: 3.1.3
+  resolved: https://registry.npmjs.org/color-convert/-/color-convert-3.1.3.tgz
+  integrity: sha512-fasDH2ont2GqF5HpyO4w0+BcewlhHEZOFn9c1ckZdHpJ56Qb7MHhH/IcJZbBGgvdtwdwNbLvxiBEdg336iA9Sg==
+  dependencies:
+    color-name: ^2.0.0
+
 color-name@1.1.4, color-name@~1.1.4:
   version: 1.1.4
   resolved: https://registry.npmjs.org/color-name/-/color-name-1.1.4.tgz
   integrity: sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA==
+
+color-name@2.1.1, color-name@^2.0.0:
+  version: 2.1.1
+  resolved: https://registry.npmjs.org/color-name/-/color-name-2.1.1.tgz
+  integrity: sha512-p2FdgwVx1a9yWBHP2wI0VgShkDpgN4kZISkxdNipGBJWpa5G6b04OINlVWCyJj0JmfvcPrgqt95E9k8yvaOJFg==
+
+color-string@2.1.4, color-string@^2.1.3:
+  version: 2.1.4
+  resolved: https://registry.npmjs.org/color-string/-/color-string-2.1.4.tgz
+  integrity: sha512-Bb6Cq8oq0IjDOe8wJmi4JeNn763Xs9cfrBcaylK1tPypWzyoy2G3l90v9k64kjphl/ZJjPIShFztenRomi8WTg==
+  dependencies:
+    color-name: ^2.0.0
+
+color@5.0.3, color@^5.0.2:
+  version: 5.0.3
+  resolved: https://registry.npmjs.org/color/-/color-5.0.3.tgz
+  integrity: sha512-ezmVcLR3xAVp8kYOm4GS45ZLLgIE6SPAFoduLr6hTDajwb3KZ2F46gulK3XpcwRFb5KKGCSezCBAY4Dw4HsyXA==
+  dependencies:
+    color-convert: ^3.1.3
+    color-string: ^2.1.3
 
 comma-separated-tokens@2.0.3, comma-separated-tokens@^2.0.0:
   version: 2.0.3
@@ -1977,10 +2232,22 @@ decode-named-character-reference@1.3.0, decode-named-character-reference@^1.0.0:
   dependencies:
     character-entities: ^2.0.0
 
+decompress-response@6.0.0, decompress-response@^6.0.0:
+  version: 6.0.0
+  resolved: https://registry.npmjs.org/decompress-response/-/decompress-response-6.0.0.tgz
+  integrity: sha512-aW35yZM6Bb/4oJlZncMH2LCoZtJXTRxES17vE3hoRiowU2kWHaJKFkSBDnDR+cm9J+9QhXmREyIfv0pji9ejCQ==
+  dependencies:
+    mimic-response: ^3.1.0
+
 deep-eql@5.0.2, deep-eql@^5.0.1:
   version: 5.0.2
   resolved: https://registry.npmjs.org/deep-eql/-/deep-eql-5.0.2.tgz
   integrity: sha512-h5k/5U50IJJFpzfL6nO9jaaumfjO/f2NjK/oYB2Djzm4p9L+3T9qWpZqZ2hAbLPuuYq9wrU08WQyBTL5GbPk5Q==
+
+deep-extend@0.6.0, deep-extend@^0.6.0:
+  version: 0.6.0
+  resolved: https://registry.npmjs.org/deep-extend/-/deep-extend-0.6.0.tgz
+  integrity: sha512-LOHxIOaPYdHlJRtCQfDIVZtfw/ufM8+rVj649RIHzcm/vGwQRXFt6OPqIFWsm2XEMrNIEtWR64sY1LEKD2vAOA==
 
 deep-is@0.1.4, deep-is@^0.1.3:
   version: 0.1.4
@@ -2002,7 +2269,7 @@ destr@2.0.5, destr@^2.0.5:
   resolved: https://registry.npmjs.org/destr/-/destr-2.0.5.tgz
   integrity: sha512-ugFTXCtDZunbzasqBxrK93Ik/DRYsO6S/fedkWEMKqt04xZ4csmnmwGDBAb07QWNaGMAmnTIemsYZCksjATwsA==
 
-detect-libc@2.1.2, detect-libc@^2.0.3, detect-libc@^2.1.2:
+detect-libc@2.1.2, detect-libc@^2.0.0, detect-libc@^2.0.3, detect-libc@^2.1.2:
   version: 2.1.2
   resolved: https://registry.npmjs.org/detect-libc/-/detect-libc-2.1.2.tgz
   integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==
@@ -2070,6 +2337,18 @@ dset@3.1.4, dset@^3.1.4:
   version: 3.1.4
   resolved: https://registry.npmjs.org/dset/-/dset-3.1.4.tgz
   integrity: sha512-2QF/g9/zTaPDc3BjNcVTGoBbXBgYfMTTceLaYcFJ/W9kggFUkhxD/hMEeuLKbugyef9SqAx8cpgwlIP/jinUTA==
+
+enabled@2.0.0, enabled@2.0.x:
+  version: 2.0.0
+  resolved: https://registry.npmjs.org/enabled/-/enabled-2.0.0.tgz
+  integrity: sha512-AKrN98kuwOzMIdAizXGI86UFBoo26CL21UM763y1h/GMSJ4/OHU9k2YlsmBpyScFo/wbLzWQJBMCW4+IO3/+OQ==
+
+end-of-stream@1.4.5, end-of-stream@^1.4.1, end-of-stream@^1.1.0:
+  version: 1.4.5
+  resolved: https://registry.npmjs.org/end-of-stream/-/end-of-stream-1.4.5.tgz
+  integrity: sha512-ooEGc6HP26xXq/N+GCGOT0JKCLDGrq2bQUZrQ7gyrJiZANJ/8YDTxTpQBXGMn+WbIQXNVpyWymm7KYVICQnyOg==
+  dependencies:
+    once: ^1.4.0
 
 entities@4.5.0, entities@^4.2.0:
   version: 4.5.0
@@ -2414,6 +2693,11 @@ eventemitter3@5.0.4, eventemitter3@^5.0.4:
   resolved: https://registry.npmjs.org/eventemitter3/-/eventemitter3-5.0.4.tgz
   integrity: sha512-mlsTRyGaPBjPedk6Bvw+aqbsXDtoAyAzm5MO7JgU+yVRyMQ5O8bD4Kcci7BS85f93veegeCPkL8R4GLClnjLFw==
 
+expand-template@2.0.3, expand-template@^2.0.3:
+  version: 2.0.3
+  resolved: https://registry.npmjs.org/expand-template/-/expand-template-2.0.3.tgz
+  integrity: sha512-XYfuKMvj4O35f/pOXLObndIRvyQ+/+6AhODh+OKWj9S9498pHHn/IMszH+gt0fBCRWMNfk1ZSp5x3AifmnI2vg==
+
 expect-type@1.3.0, expect-type@^1.2.1:
   version: 1.3.0
   resolved: https://registry.npmjs.org/expect-type/-/expect-type-1.3.0.tgz
@@ -2503,12 +2787,29 @@ fdir@6.5.0, fdir@^6.5.0:
   resolved: https://registry.npmjs.org/fdir/-/fdir-6.5.0.tgz
   integrity: sha512-tIbYtZbucOs0BRGqPJkshJUYdL+SDH7dVM8gjy+ERp3WAUjLEFJE+02kanyHtwjWOnwrKYBiwAmM0p4kLJAnXg==
 
+fecha@4.2.3, fecha@^4.2.0:
+  version: 4.2.3
+  resolved: https://registry.npmjs.org/fecha/-/fecha-4.2.3.tgz
+  integrity: sha512-OP2IUU6HeYKJi3i0z4A19kHMQoLVs4Hc+DPqqxI2h/DPZHTm/vjsfC6P0b4jCMy14XizLBqvndQ+UilD7707Jw==
+
 file-entry-cache@8.0.0, file-entry-cache@^8.0.0:
   version: 8.0.0
   resolved: https://registry.npmjs.org/file-entry-cache/-/file-entry-cache-8.0.0.tgz
   integrity: sha512-XXTUwCvisa5oacNGRP9SfNtYBNAMi+RPwBFmblZEF7N7swHYQS6/Zfk7SRwx4D5j3CH211YNRco1DEMNVfZCnQ==
   dependencies:
     flat-cache: ^4.0.0
+
+file-stream-rotator@0.6.1, file-stream-rotator@^0.6.1:
+  version: 0.6.1
+  resolved: https://registry.npmjs.org/file-stream-rotator/-/file-stream-rotator-0.6.1.tgz
+  integrity: sha512-u+dBid4PvZw17PmDeRcNOtCP9CCK/9lRN2w+r1xIS7yOL9JFrIBKTvrYsxT4P0pGtThYTn++QS5ChHaUov3+zQ==
+  dependencies:
+    moment: ^2.29.1
+
+file-uri-to-path@1.0.0:
+  version: 1.0.0
+  resolved: https://registry.npmjs.org/file-uri-to-path/-/file-uri-to-path-1.0.0.tgz
+  integrity: sha512-0Zt+s3L7Vf1biwWZ29aARiVYLx7iMGnEUl9x33fbB/j3jR81u/O2LbqK+Bm1CDSNDKVtJ/YjwY7TUd5SkeLQLw==
 
 fill-range@7.1.1, fill-range@^7.1.1:
   version: 7.1.1
@@ -2543,6 +2844,11 @@ flattie@1.1.1, flattie@^1.1.1:
   resolved: https://registry.npmjs.org/flattie/-/flattie-1.1.1.tgz
   integrity: sha512-9UbaD6XdAL97+k/n+N7JwX46K/M6Zc6KcFYskrYL8wbBV/Uyk0CTAMY0VT+qiK5PM7AIc9aTWYtq65U7T+aCNQ==
 
+fn.name@1.1.0, fn.name@1.x.x:
+  version: 1.1.0
+  resolved: https://registry.npmjs.org/fn.name/-/fn.name-1.1.0.tgz
+  integrity: sha512-GRnmB5gPyJpAhTQdSZTSp9uaPSvl09KoYcMQtsB9rQoOmzs9dH6ffeccH+Z+cv6P68Hu5bC6JjRh4Ah/mHSNRw==
+
 fontace@0.4.1, fontace@~0.4.1:
   version: 0.4.1
   resolved: https://registry.npmjs.org/fontace/-/fontace-0.4.1.tgz
@@ -2556,6 +2862,11 @@ fontkitten@1.0.3, fontkitten@^1.0.0, fontkitten@^1.0.2:
   integrity: sha512-Wp1zXWPVUPBmfoa3Cqc9ctaKuzKAV6uLstRqlR56kSjplf5uAce+qeyYym7F+PHbGTk+tCEdkCW6RD7DX/gBZw==
   dependencies:
     tiny-inflate: ^1.0.3
+
+fs-constants@1.0.0, fs-constants@^1.0.0:
+  version: 1.0.0
+  resolved: https://registry.npmjs.org/fs-constants/-/fs-constants-1.0.0.tgz
+  integrity: sha512-y6OAwoSIf7FyjMIv94u+b5rdheZEjzR63GTyZJm5qh4Bi+2YgwLCcI/fPFZkL5PSixOt6ZNKm+w+Hfp/Bciwow==
 
 fsevents@2.3.3, fsevents@~2.3.3, fsevents@~2.3.2:
   version: 2.3.3
@@ -2575,6 +2886,11 @@ get-tsconfig@5.0.0-beta.4:
   integrity: sha512-7nF7C9fIPFEMHgEMEfgIlO9wDdZ8CyHw27rWciFZfHvHDReIiPhsYuzPRXsfvBCqFy1l8RRyyWV7QLM+ZhUJsQ==
   dependencies:
     resolve-pkg-maps: ^1.0.0
+
+github-from-package@0.0.0:
+  version: 0.0.0
+  resolved: https://registry.npmjs.org/github-from-package/-/github-from-package-0.0.0.tgz
+  integrity: sha512-SyHy3T1v2NUXn29OsWdxmK6RwHD+vkj3v8en8AOBZ1wBQ/hCAQ5bAQTD02kW4W9tUp/3Qh6J8r9EvntiyCmOOw==
 
 github-slugger@2.0.0, github-slugger@^2.0.0:
   version: 2.0.0
@@ -2924,6 +3240,11 @@ i18next@26.2.0, i18next@^26.0.7:
   resolved: https://registry.npmjs.org/i18next/-/i18next-26.2.0.tgz
   integrity: sha512-zwBHldHdTmwN7r6UNc7lC6GWNN+YYg3DrRSeHR5PRRBf5QnJZcYHrQc0uaU26qZeYxR7iFZD+Y315dPnKP47wA==
 
+ieee754@1.2.1, ieee754@^1.1.13:
+  version: 1.2.1
+  resolved: https://registry.npmjs.org/ieee754/-/ieee754-1.2.1.tgz
+  integrity: sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA==
+
 ignore@5.3.2, ignore@^5.3.1, ignore@^5.2.0:
   version: 5.3.2
   resolved: https://registry.npmjs.org/ignore/-/ignore-5.3.2.tgz
@@ -2946,6 +3267,16 @@ imurmurhash@0.1.4, imurmurhash@^0.1.4:
   version: 0.1.4
   resolved: https://registry.npmjs.org/imurmurhash/-/imurmurhash-0.1.4.tgz
   integrity: sha512-JmXMZ6wuvDmLiHEml9ykzqO6lwFbof0GG4IkcGaENdCRDDmMVnny7s5HsIgHCbaq0w2MyPhDqkhTUgS2LU2PHA==
+
+inherits@2.0.4, inherits@^2.0.4, inherits@^2.0.3:
+  version: 2.0.4
+  resolved: https://registry.npmjs.org/inherits/-/inherits-2.0.4.tgz
+  integrity: sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==
+
+ini@1.3.8, ini@~1.3.0:
+  version: 1.3.8
+  resolved: https://registry.npmjs.org/ini/-/ini-1.3.8.tgz
+  integrity: sha512-JV/yugV2uzW5iMRSiZAyDtQd+nxtUnjeLt0acNdw98kKLrvuRVyB80tsREOE7yvGVgalhZ6RNXCmEHkUKBKxew==
 
 inline-style-parser@0.2.7:
   version: 0.2.7
@@ -3033,6 +3364,11 @@ is-reference@3.0.3, is-reference@^3.0.3:
   dependencies:
     @types/estree: ^1.0.6
 
+is-stream@2.0.1, is-stream@^2.0.0:
+  version: 2.0.1
+  resolved: https://registry.npmjs.org/is-stream/-/is-stream-2.0.1.tgz
+  integrity: sha512-hFoiJiTl63nn+kstHGBtewWSKnQLpyb155KHheA1l39uvtO9nWIop1p3udqPcUd/xbF1VLMO4n7OI6p7RbngDg==
+
 is-wsl@3.1.1, is-wsl@^3.1.1:
   version: 3.1.1
   resolved: https://registry.npmjs.org/is-wsl/-/is-wsl-3.1.1.tgz
@@ -3093,6 +3429,11 @@ known-css-properties@0.37.0, known-css-properties@^0.37.0:
   version: 0.37.0
   resolved: https://registry.npmjs.org/known-css-properties/-/known-css-properties-0.37.0.tgz
   integrity: sha512-JCDrsP4Z1Sb9JwG0aJ8Eo2r7k4Ou5MwmThS/6lcIe1ICyb7UBJKGRIUUdqc2ASdE/42lgz6zFUnzAIhtXnBVrQ==
+
+kuler@2.0.0, kuler@^2.0.0:
+  version: 2.0.0
+  resolved: https://registry.npmjs.org/kuler/-/kuler-2.0.0.tgz
+  integrity: sha512-Xq9nH7KlWZmXAtodXDDRE7vs6DU1gTU8zYDHDiWLSip45Egwq3plLHzPn27NgvzL2r1LMPC1vdqh98sQxtqj4A==
 
 levn@0.4.1, levn@^0.4.1:
   version: 0.4.1
@@ -3202,6 +3543,23 @@ lodash@4.18.1, lodash@^4.17.21:
   version: 4.18.1
   resolved: https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz
   integrity: sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==
+
+logform@2.7.0, logform@^2.7.0:
+  version: 2.7.0
+  resolved: https://registry.npmjs.org/logform/-/logform-2.7.0.tgz
+  integrity: sha512-TFYA4jnP7PVbmlBIfhlSe+WKxs9dklXMTEGcBCIvLhE/Tn3H6Gk1norupVW7m5Cnd4bLcr08AytbyV/xj7f/kQ==
+  dependencies:
+    @colors/colors: 1.6.0
+    @types/triple-beam: ^1.3.2
+    fecha: ^4.2.0
+    ms: ^2.1.1
+    safe-stable-stringify: ^2.3.1
+    triple-beam: ^1.3.0
+
+long@5.3.2, long@^5.3.2:
+  version: 5.3.2
+  resolved: https://registry.npmjs.org/long/-/long-5.3.2.tgz
+  integrity: sha512-mNAgZ1GmyNhD7AuqnTG3/VQ26o760+ZYBPKjPvugO8+nLbYfX6TVpJPseBvopbdY+qpZ/lKUnmEc1LeZYS3QAA==
 
 longest-streak@3.1.0, longest-streak@^3.0.0:
   version: 3.1.0
@@ -3867,6 +4225,11 @@ micromatch@4.0.8, micromatch@^4.0.8:
     braces: ^3.0.3
     picomatch: ^2.3.1
 
+mimic-response@3.1.0, mimic-response@^3.1.0:
+  version: 3.1.0
+  resolved: https://registry.npmjs.org/mimic-response/-/mimic-response-3.1.0.tgz
+  integrity: sha512-z0yWI+4FDrrweS8Zmt4Ej5HdJmky15+L2e6Wgn3+iK5fWzb6T3fhNFq2+MeTRb064c6Wr4N/wv0DzQTjNzHNGQ==
+
 minimatch@10.2.5, minimatch@^10.2.2, minimatch@^9.0.3 || ^10.1.2:
   version: 10.2.5
   resolved: https://registry.npmjs.org/minimatch/-/minimatch-10.2.5.tgz
@@ -3888,12 +4251,27 @@ minimatch@9.0.9, minimatch@^9.0.4:
   dependencies:
     brace-expansion: ^2.0.2
 
+minimist@1.2.8, minimist@^1.2.3, minimist@^1.2.0:
+  version: 1.2.8
+  resolved: https://registry.npmjs.org/minimist/-/minimist-1.2.8.tgz
+  integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==
+
+mkdirp-classic@0.5.3, mkdirp-classic@^0.5.3, mkdirp-classic@^0.5.2:
+  version: 0.5.3
+  resolved: https://registry.npmjs.org/mkdirp-classic/-/mkdirp-classic-0.5.3.tgz
+  integrity: sha512-gKLcREMhtuZRwRAfqP3RFW+TK4JqApVBtOIftVgjuABpAtpxhPGaDcfvbhNvD0B8iD1oUr/txX35NjcaY6Ns/A==
+
+moment@2.31.0, moment@^2.29.1:
+  version: 2.31.0
+  resolved: https://registry.npmjs.org/moment/-/moment-2.31.0.tgz
+  integrity: sha512-0acOTfMiWOheYS4eoWb80yYMb/JLvVv9SHbs2PehaDzfUG0Bw855SKyk0IKTnPGa5+U2bmi3W68l1+sGLX/pvw==
+
 mrmime@2.0.1, mrmime@^2.0.1:
   version: 2.0.1
   resolved: https://registry.npmjs.org/mrmime/-/mrmime-2.0.1.tgz
   integrity: sha512-Y3wQdFg2Va6etvQ5I82yUhGdsKrcYox6p7FfL1LbK2J4V01F9TGlepTIhnK24t7koZibmg82KGglhA1XK5IsLQ==
 
-ms@2.1.3, ms@^2.1.3:
+ms@2.1.3, ms@^2.1.1, ms@^2.1.3:
   version: 2.1.3
   resolved: https://registry.npmjs.org/ms/-/ms-2.1.3.tgz
   integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==
@@ -3902,6 +4280,11 @@ nanoid@3.3.12, nanoid@^3.3.12, nanoid@^3.3.11:
   version: 3.3.12
   resolved: https://registry.npmjs.org/nanoid/-/nanoid-3.3.12.tgz
   integrity: sha512-ZB9RH/39qpq5Vu6Y+NmUaFhQR6pp+M2Xt76XBnEwDaGcVAqhlvxrl3B2bKS5D3NH3QR76v3aSrKaF/Kiy7lEtQ==
+
+napi-build-utils@2.0.0, napi-build-utils@^2.0.0:
+  version: 2.0.0
+  resolved: https://registry.npmjs.org/napi-build-utils/-/napi-build-utils-2.0.0.tgz
+  integrity: sha512-GEbrYkbfF7MoNaoh2iGG84Mnf/WZfB0GdGEsM8wz7Expx/LlWf5U8t9nvJKXSp3qr5IsEbK04cBGhol/KwOsWA==
 
 napi-postinstall@0.3.4, napi-postinstall@^0.3.4:
   version: 0.3.4
@@ -3925,6 +4308,13 @@ nlcst-to-string@4.0.0, nlcst-to-string@^4.0.0:
   dependencies:
     @types/nlcst: ^2.0.0
 
+node-abi@3.101.0, node-abi@^3.3.0:
+  version: 3.101.0
+  resolved: https://registry.npmjs.org/node-abi/-/node-abi-3.101.0.tgz
+  integrity: sha512-bkb/RkuWCE64eWu1PCh3Fu2pGc9mKRs+kOE+FU2bGHRYlQa86/D321DSATV54AsCQMKz3/xSt9sRgraZTpqdhQ==
+  dependencies:
+    semver: ^7.3.5
+
 node-fetch-native@1.6.7, node-fetch-native@^1.6.7:
   version: 1.6.7
   resolved: https://registry.npmjs.org/node-fetch-native/-/node-fetch-native-1.6.7.tgz
@@ -3947,6 +4337,11 @@ nth-check@2.1.1, nth-check@^2.1.1, nth-check@^2.0.0, nth-check@^2.0.1:
   dependencies:
     boolbase: ^1.0.0
 
+object-hash@3.0.0, object-hash@^3.0.0:
+  version: 3.0.0
+  resolved: https://registry.npmjs.org/object-hash/-/object-hash-3.0.0.tgz
+  integrity: sha512-RSn9F68PjH9HqtltsSnqYC1XXoWe9Bju5+213R98cNGttag9q9yAOTzdbsqvIa7aNm5WffBZFpWYr2aWrklWAw==
+
 obug@2.1.1, obug@^2.1.1:
   version: 2.1.1
   resolved: https://registry.npmjs.org/obug/-/obug-2.1.1.tgz
@@ -3965,6 +4360,20 @@ ohash@2.0.11, ohash@^2.0.11:
   version: 2.0.11
   resolved: https://registry.npmjs.org/ohash/-/ohash-2.0.11.tgz
   integrity: sha512-RdR9FQrFwNBNXAr4GixM8YaRZRJ5PUWbKYbE5eOsrwAjJW0q2REGcf79oYPsLyskQCZG1PLN+S/K1V00joZAoQ==
+
+once@1.4.0, once@^1.4.0, once@^1.3.1:
+  version: 1.4.0
+  resolved: https://registry.npmjs.org/once/-/once-1.4.0.tgz
+  integrity: sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w==
+  dependencies:
+    wrappy: 1
+
+one-time@1.0.0, one-time@^1.0.0:
+  version: 1.0.0
+  resolved: https://registry.npmjs.org/one-time/-/one-time-1.0.0.tgz
+  integrity: sha512-5DXOiRKwuSEcQ/l0kGCF6Q3jcADFv5tSmRaJck/OqkVFcOzutB134KRSfF0xDrL39MNnqxbHBbUUcjZIhTgb2g==
+  dependencies:
+    fn.name: 1.x.x
 
 oniguruma-parser@0.12.2, oniguruma-parser@^0.12.2:
   version: 0.12.2
@@ -4187,6 +4596,24 @@ postcss@8.5.15, postcss@^8.4.49:
     picocolors: ^1.1.1
     source-map-js: ^1.2.1
 
+prebuild-install@7.1.3, prebuild-install@^7.1.1:
+  version: 7.1.3
+  resolved: https://registry.npmjs.org/prebuild-install/-/prebuild-install-7.1.3.tgz
+  integrity: sha512-8Mf2cbV7x1cXPUILADGI3wuhfqWvtiLA1iclTDbFRZkgRQS0NqsPZphna9V+HyTEadheuPmjaJMsbzKQFOzLug==
+  dependencies:
+    detect-libc: ^2.0.0
+    expand-template: ^2.0.3
+    github-from-package: 0.0.0
+    minimist: ^1.2.3
+    mkdirp-classic: ^0.5.3
+    napi-build-utils: ^2.0.0
+    node-abi: ^3.3.0
+    pump: ^3.0.0
+    rc: ^1.2.7
+    simple-get: ^4.0.0
+    tar-fs: ^2.0.0
+    tunnel-agent: ^0.6.0
+
 prelude-ls@1.2.1, prelude-ls@^1.2.1:
   version: 1.2.1
   resolved: https://registry.npmjs.org/prelude-ls/-/prelude-ls-1.2.1.tgz
@@ -4202,6 +4629,31 @@ property-information@7.1.0, property-information@^7.0.0:
   resolved: https://registry.npmjs.org/property-information/-/property-information-7.1.0.tgz
   integrity: sha512-TwEZ+X+yCJmYfL7TPUOcvBZ4QfoT5YenQiJuX//0th53DE6w0xxLEtfK3iyryQFddXuvkIk51EEgrJQ0WJkOmQ==
 
+protobufjs@7.6.6, protobufjs@^7.3.0:
+  version: 7.6.6
+  resolved: https://registry.npmjs.org/protobufjs/-/protobufjs-7.6.6.tgz
+  integrity: sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg==
+  dependencies:
+    @protobufjs/aspromise: ^1.1.2
+    @protobufjs/base64: ^1.1.2
+    @protobufjs/codegen: ^2.0.5
+    @protobufjs/eventemitter: ^1.1.1
+    @protobufjs/fetch: ^1.1.1
+    @protobufjs/float: ^1.0.2
+    @protobufjs/path: ^1.1.2
+    @protobufjs/pool: ^1.1.0
+    @protobufjs/utf8: ^1.1.1
+    @types/node: >=13.7.0
+    long: ^5.3.2
+
+pump@3.0.4, pump@^3.0.0:
+  version: 3.0.4
+  resolved: https://registry.npmjs.org/pump/-/pump-3.0.4.tgz
+  integrity: sha512-VS7sjc6KR7e1ukRFhQSY5LM2uBWAUPiOPa/A3mkKmiMwSmRFUITt0xuj+/lesgnCv+dPIEYlkzrcyXgquIHMcA==
+  dependencies:
+    end-of-stream: ^1.1.0
+    once: ^1.3.1
+
 punycode@2.3.1, punycode@^2.1.0:
   version: 2.3.1
   resolved: https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz
@@ -4216,6 +4668,25 @@ radix3@1.1.2, radix3@^1.1.2:
   version: 1.1.2
   resolved: https://registry.npmjs.org/radix3/-/radix3-1.1.2.tgz
   integrity: sha512-b484I/7b8rDEdSDKckSSBA8knMpcdsXudlE/LNL639wFoHKwLbEkQFZHWEYwDC0wa0FKUcCY+GAF73Z7wxNVFA==
+
+rc@1.2.8, rc@^1.2.7:
+  version: 1.2.8
+  resolved: https://registry.npmjs.org/rc/-/rc-1.2.8.tgz
+  integrity: sha512-y3bGgqKj3QBdxLbLkomlohkvsA8gdAiUQlSBJnBhfn+BPxg4bc62d8TcBW15wavDfgexCgccckhcZvywyQYPOw==
+  dependencies:
+    deep-extend: ^0.6.0
+    ini: ~1.3.0
+    minimist: ^1.2.0
+    strip-json-comments: ~2.0.1
+
+readable-stream@3.6.2, readable-stream@^3.1.1, readable-stream@^3.4.0, readable-stream@^3.6.2:
+  version: 3.6.2
+  resolved: https://registry.npmjs.org/readable-stream/-/readable-stream-3.6.2.tgz
+  integrity: sha512-9u/sniCrY3D5WdsERHzHE4G2YCXqoG5FTHUiCC4SIbr6XcLZBY05ya9EKjYek9O5xOAwjGq+1JdGBAS7Q9ScoA==
+  dependencies:
+    inherits: ^2.0.3
+    string_decoder: ^1.1.1
+    util-deprecate: ^1.0.1
 
 readdirp@5.0.0, readdirp@^5.0.0:
   version: 5.0.0
@@ -4529,12 +5000,22 @@ run-parallel@1.2.0, run-parallel@^1.1.9:
   dependencies:
     queue-microtask: ^1.2.2
 
+safe-buffer@5.2.1, safe-buffer@~5.2.0, safe-buffer@^5.0.1:
+  version: 5.2.1
+  resolved: https://registry.npmjs.org/safe-buffer/-/safe-buffer-5.2.1.tgz
+  integrity: sha512-rp3So07KcdmmKbGvgaNxQSJr7bGVSVk5S9Eq1F+ppbRo70+YeaDxkw5Dd8NPN+GD6bjnYm2VuPuCXmpuYvmCXQ==
+
+safe-stable-stringify@2.5.0, safe-stable-stringify@^2.3.1:
+  version: 2.5.0
+  resolved: https://registry.npmjs.org/safe-stable-stringify/-/safe-stable-stringify-2.5.0.tgz
+  integrity: sha512-b3rppTKm9T+PsVCBEOUR46GWI7fdOs00VKZ1+9c1EWDaDMvjQc6tUwuFyIprgGgTcWoVHSKrU8H31ZHA2e0RHA==
+
 sax@1.6.0, sax@^1.5.0, sax@^1.4.1:
   version: 1.6.0
   resolved: https://registry.npmjs.org/sax/-/sax-1.6.0.tgz
   integrity: sha512-6R3J5M4AcbtLUdZmRv2SygeVaM7IhrLXu9BmnOGmmACak8fiUtOsYNWUS4uK7upbmHIBbLBeFeI//477BKLBzA==
 
-semver@7.8.0, semver@^7.7.4, semver@^7.7.3:
+semver@7.8.0, semver@^7.7.4, semver@^7.7.3, semver@^7.3.5:
   version: 7.8.0
   resolved: https://registry.npmjs.org/semver/-/semver-7.8.0.tgz
   integrity: sha512-AcM7dV/5ul4EekoQ29Agm5vri8JNqRyj39o0qpX6vDF2GZrtutZl5RwgD1XnZjiTAfncsJhMI48QQH3sN87YNA==
@@ -4609,6 +5090,20 @@ siginfo@2.0.0, siginfo@^2.0.0:
   resolved: https://registry.npmjs.org/siginfo/-/siginfo-2.0.0.tgz
   integrity: sha512-ybx0WO1/8bSBLEWXZvEd7gMW3Sn3JFlW3TvX1nREbDLRNQNaeNN8WK0meBwPdAaOI7TtRRRJn/Es1zhrrCHu7g==
 
+simple-concat@1.0.1, simple-concat@^1.0.0:
+  version: 1.0.1
+  resolved: https://registry.npmjs.org/simple-concat/-/simple-concat-1.0.1.tgz
+  integrity: sha512-cSFtAPtRhljv69IK0hTVZQ+OfE9nePi/rtJmw5UjHeVyVroEqJXP1sFztKUy1qU+xvz3u/sfYJLa947b7nAN2Q==
+
+simple-get@4.0.1, simple-get@^4.0.0:
+  version: 4.0.1
+  resolved: https://registry.npmjs.org/simple-get/-/simple-get-4.0.1.tgz
+  integrity: sha512-brv7p5WgH0jmQJr1ZDDfKDOSeWWg+OVypG99A/5vYGPqJ6pxiaHLy8nxtFjBA7oMa01ebA9gfh1uMCFqOuXxvA==
+  dependencies:
+    decompress-response: ^6.0.0
+    once: ^1.3.1
+    simple-concat: ^1.0.0
+
 sisteransi@1.0.5, sisteransi@^1.0.5:
   version: 1.0.5
   resolved: https://registry.npmjs.org/sisteransi/-/sisteransi-1.0.5.tgz
@@ -4654,6 +5149,11 @@ stable-hash-x@0.2.0, stable-hash-x@^0.2.0:
   resolved: https://registry.npmjs.org/stable-hash-x/-/stable-hash-x-0.2.0.tgz
   integrity: sha512-o3yWv49B/o4QZk5ZcsALc6t0+eCelPc44zZsLtCQnZPDwFpDYSWcDnrv2TtMmMbQ7uKo3J0HTURCqckw23czNQ==
 
+stack-trace@0.0.10, stack-trace@0.0.x:
+  version: 0.0.10
+  resolved: https://registry.npmjs.org/stack-trace/-/stack-trace-0.0.10.tgz
+  integrity: sha512-KGzahc7puUKkzyMt+IqAep+TVNbKP+k2Lmwhub39m1AsTSkaDutx56aDCo+HLDzf/D26BIHTJWNiTG1KAJiQCg==
+
 stackback@0.0.2:
   version: 0.0.2
   resolved: https://registry.npmjs.org/stackback/-/stackback-0.0.2.tgz
@@ -4669,6 +5169,13 @@ stream-replace-string@2.0.0, stream-replace-string@^2.0.0:
   resolved: https://registry.npmjs.org/stream-replace-string/-/stream-replace-string-2.0.0.tgz
   integrity: sha512-TlnjJ1C0QrmxRNrON00JvaFFlNh5TTG00APw23j74ET7gkQpTASi6/L2fuiav8pzK715HXtUeClpBTw2NPSn6w==
 
+string_decoder@1.3.0, string_decoder@^1.1.1:
+  version: 1.3.0
+  resolved: https://registry.npmjs.org/string_decoder/-/string_decoder-1.3.0.tgz
+  integrity: sha512-hkRX8U1WjJFd8LsDJ2yQ/wWWxaopEsABU1XfkM8A+j0+85JAGppt16cr1Whg6KIbb4okU6Mql6BOj+uup/wKeA==
+  dependencies:
+    safe-buffer: ~5.2.0
+
 stringify-entities@4.0.4, stringify-entities@^4.0.0:
   version: 4.0.4
   resolved: https://registry.npmjs.org/stringify-entities/-/stringify-entities-4.0.4.tgz
@@ -4683,6 +5190,11 @@ strip-ansi@7.2.0, strip-ansi@^7.1.0:
   integrity: sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w==
   dependencies:
     ansi-regex: ^6.2.2
+
+strip-json-comments@2.0.1, strip-json-comments@~2.0.1:
+  version: 2.0.1
+  resolved: https://registry.npmjs.org/strip-json-comments/-/strip-json-comments-2.0.1.tgz
+  integrity: sha512-4gB8na07fecVVkOI6Rs4e7T6NOTki5EmL7TUduTs6bu3EdnSycntVJ4re8kgZA+wx9IueI2Y11bfbgwtzuE0KQ==
 
 strip-json-comments@3.1.1, strip-json-comments@^3.1.1:
   version: 3.1.1
@@ -4765,6 +5277,32 @@ svgo@4.0.1, svgo@^4.0.1:
     picocolors: ^1.1.1
     sax: ^1.5.0
 
+tar-fs@2.1.5, tar-fs@^2.0.0:
+  version: 2.1.5
+  resolved: https://registry.npmjs.org/tar-fs/-/tar-fs-2.1.5.tgz
+  integrity: sha512-OboTd8mmMhZDNPV+UjQcK9yKAatXu2aJ+r1w4im1Otd4M4fl2hwvdoXUxIYHFTHWK/3y3FarBP70v3vwmGlOxw==
+  dependencies:
+    chownr: ^1.1.1
+    mkdirp-classic: ^0.5.2
+    pump: ^3.0.0
+    tar-stream: ^2.1.4
+
+tar-stream@2.2.0, tar-stream@^2.1.4:
+  version: 2.2.0
+  resolved: https://registry.npmjs.org/tar-stream/-/tar-stream-2.2.0.tgz
+  integrity: sha512-ujeqbceABgwMZxEJnk2HDY2DlnUZ+9oEcb1KzTVfYHio0UE6dG71n60d8D2I4qNvleWrrXpmjpt7vZeF1LnMZQ==
+  dependencies:
+    bl: ^4.0.3
+    end-of-stream: ^1.4.1
+    fs-constants: ^1.0.0
+    inherits: ^2.0.3
+    readable-stream: ^3.1.1
+
+text-hex@1.0.0, text-hex@1.0.x:
+  version: 1.0.0
+  resolved: https://registry.npmjs.org/text-hex/-/text-hex-1.0.0.tgz
+  integrity: sha512-uuVGNWzgJ4yhRaNSiubPY7OjISw4sw4E5Uv0wbjp+OzcbmVU/rsT8ujgcXJhn9ypzsgr5vlzpPqP+MBBKcGvbg==
+
 tiny-inflate@1.0.3, tiny-inflate@^1.0.3:
   version: 1.0.3
   resolved: https://registry.npmjs.org/tiny-inflate/-/tiny-inflate-1.0.3.tgz
@@ -4825,6 +5363,11 @@ trim-lines@3.0.1, trim-lines@^3.0.0:
   resolved: https://registry.npmjs.org/trim-lines/-/trim-lines-3.0.1.tgz
   integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==
 
+triple-beam@1.4.1, triple-beam@^1.3.0, triple-beam@^1.4.1:
+  version: 1.4.1
+  resolved: https://registry.npmjs.org/triple-beam/-/triple-beam-1.4.1.tgz
+  integrity: sha512-aZbgViZrg1QNcG+LULa7nhZpJTZSLm/mXnHXnbAbjmN5aSa0y7V+wvv6+4WaBtpISJzThKy+PIPxc1Nq1EJ9mg==
+
 trough@2.2.0, trough@^2.0.0:
   version: 2.2.0
   resolved: https://registry.npmjs.org/trough/-/trough-2.2.0.tgz
@@ -4844,6 +5387,13 @@ tslib@2.8.1, tslib@^2.4.0:
   version: 2.8.1
   resolved: https://registry.npmjs.org/tslib/-/tslib-2.8.1.tgz
   integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==
+
+tunnel-agent@0.6.0, tunnel-agent@^0.6.0:
+  version: 0.6.0
+  resolved: https://registry.npmjs.org/tunnel-agent/-/tunnel-agent-0.6.0.tgz
+  integrity: sha512-McnNiV1l8RYeY8tBgEpuodCC1mLUdbSN+CYBL7kJsJNInOP8UjDDEwdk6Mw60vdLLrr5NHKZhMAOSrR2NZuQ+w==
+  dependencies:
+    safe-buffer: ^5.0.1
 
 type-check@0.4.0, type-check@^0.4.0, type-check@~0.4.0:
   version: 0.4.0
@@ -5041,7 +5591,7 @@ uri-js@4.4.1, uri-js@^4.2.2:
   dependencies:
     punycode: ^2.1.0
 
-util-deprecate@1.0.2, util-deprecate@^1.0.2:
+util-deprecate@1.0.2, util-deprecate@^1.0.1, util-deprecate@^1.0.2:
   version: 1.0.2
   resolved: https://registry.npmjs.org/util-deprecate/-/util-deprecate-1.0.2.tgz
   integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==
@@ -5181,10 +5731,51 @@ why-is-node-running@2.3.0, why-is-node-running@^2.3.0:
     siginfo: ^2.0.0
     stackback: 0.0.2
 
+winston-daily-rotate-file@5.0.0, winston-daily-rotate-file@^5.0.0:
+  version: 5.0.0
+  resolved: https://registry.npmjs.org/winston-daily-rotate-file/-/winston-daily-rotate-file-5.0.0.tgz
+  integrity: sha512-JDjiXXkM5qvwY06733vf09I2wnMXpZEhxEVOSPenZMii+g7pcDcTBt2MRugnoi8BwVSuCT2jfRXBUy+n1Zz/Yw==
+  dependencies:
+    file-stream-rotator: ^0.6.1
+    object-hash: ^3.0.0
+    triple-beam: ^1.4.1
+    winston-transport: ^4.7.0
+
+winston-transport@4.9.0, winston-transport@^4.9.0, winston-transport@^4.7.0:
+  version: 4.9.0
+  resolved: https://registry.npmjs.org/winston-transport/-/winston-transport-4.9.0.tgz
+  integrity: sha512-8drMJ4rkgaPo1Me4zD/3WLfI/zPdA9o2IipKODunnGDcuqbHwjsbB79ylv04LCGGzU0xQ6vTznOMpQGaLhhm6A==
+  dependencies:
+    logform: ^2.7.0
+    readable-stream: ^3.6.2
+    triple-beam: ^1.3.0
+
+winston@3.19.0, winston@^3.11.0:
+  version: 3.19.0
+  resolved: https://registry.npmjs.org/winston/-/winston-3.19.0.tgz
+  integrity: sha512-LZNJgPzfKR+/J3cHkxcpHKpKKvGfDZVPS4hfJCc4cCG0CgYzvlD6yE/S3CIL/Yt91ak327YCpiF/0MyeZHEHKA==
+  dependencies:
+    @colors/colors: ^1.6.0
+    @dabh/diagnostics: ^2.0.8
+    async: ^3.2.3
+    is-stream: ^2.0.0
+    logform: ^2.7.0
+    one-time: ^1.0.0
+    readable-stream: ^3.4.0
+    safe-stable-stringify: ^2.3.1
+    stack-trace: 0.0.x
+    triple-beam: ^1.3.0
+    winston-transport: ^4.9.0
+
 word-wrap@1.2.5, word-wrap@^1.2.5:
   version: 1.2.5
   resolved: https://registry.npmjs.org/word-wrap/-/word-wrap-1.2.5.tgz
   integrity: sha512-BN22B5eaMMI9UMtjrGd5g5eCYPpCPDUy0FJXbYsaT5zYxjFOckS53SQDE3pWkVoWpHXVb3BrYcEN4Twa55B5cA==
+
+wrappy@1.0.2, wrappy@1:
+  version: 1.0.2
+  resolved: https://registry.npmjs.org/wrappy/-/wrappy-1.0.2.tgz
+  integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==
 
 xml-name-validator@4.0.0, xml-name-validator@^4.0.0:
   version: 4.0.0
