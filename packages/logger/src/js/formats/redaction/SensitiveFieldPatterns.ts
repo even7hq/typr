@@ -61,7 +61,9 @@ export const SENSITIVE_FIELD_PATTERNS: RegExp[] = [
     /estado/,
     /zip/,
     /zipcode/,
-    /cep/,
+    // "cep" at the start of the key or after a separator: a bare /cep/ also
+    // matched "accept" and masked the Accept header of every HTTP error
+    /(^|[^a-z])cep/,
     /postal[_-]?code/,
     /x[_-]?api[_-]?key/,
     /session[_-]?fingerprint/,
