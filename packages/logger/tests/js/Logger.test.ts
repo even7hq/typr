@@ -55,6 +55,41 @@ describe("Logger", () => {
         expect(logger.level).toBe("info");
     });
 
+    it("does not leak a bearer token from a large error passed to %O", async () => {
+        // Shape of the AxiosError that leaked an API key to Loki: request headers
+        // inside `config`, and enough other fields to pass the 8 KB scan limit
+        const error = Object.assign(new Error("Request failed with status code 429"), {
+            config: {
+                headers: { Authorization: "Bearer sk-abcdefghijklmnopqrstuvwxyz" },
+                data: "x".repeat(9000)
+            },
+            request: { _header: "POST /v1/chat/completions HTTP/1.1\r\nAuthorization: Bearer sk-abcdefghijklmnopqrstuvwxyz\r\n" }
+        });
+
+        const records: Array<{ message: string; meta: Record<string | symbol, unknown> }> = [];
+        const sink = new CustomSink({
+            log: (record) => {
+                records.push({ message: record.message, meta: record.meta as Record<string | symbol, unknown> });
+            }
+        });
+
+        const logger = Logger.create(`leak-${Date.now()}`, { sinks: [sink], level: "info" });
+
+        logger.error("kevin failed on %s: %O", "tenant:pix-do-milhao", error);
+        await new Promise((resolve) => setTimeout(resolve, 20));
+
+        const [record] = records;
+
+        expect(record.message).toContain("kevin failed on tenant:pix-do-milhao");
+        expect(record.message).toContain("Error: Request failed with status code 429");
+        expect(record.message).not.toContain("sk-abcdefghijklmnopqrstuvwxyz");
+
+        // The OTel sink rebuilds the body from the message and what is left in the splat
+        const splat = (record.meta[Symbol.for("splat")] as unknown[] | undefined) ?? [];
+
+        expect(JSON.stringify(splat)).not.toContain("sk-abcdefghijklmnopqrstuvwxyz");
+    });
+
     it("exposes registry introspection", () => {
         const label = `describe-${Date.now()}`;
 
