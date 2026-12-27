@@ -33,18 +33,37 @@ describe("SecretRedaction", () => {
         expect(output.name).toBe("ok");
     });
 
-    it("redacts CEP fields and keeps the Accept header", () => {
-        const output = SecretRedaction.redact({
+    it("keeps city, state, CEP and the Accept header", () => {
+        const fields = {
             Accept: "application/json",
             cep: "01001-000",
-            user_cep: "01001-000",
-            cepDestino: "01001-000"
+            zipCode: "01001-000",
+            postal_code: "01001-000",
+            cidade: "São Paulo",
+            city: "São Paulo",
+            estado: "SP",
+            state: "SP",
+            capacity: "10",
+            statement: "ok"
+        };
+
+        expect(SecretRedaction.redact(fields)).toEqual(fields);
+    });
+
+    it("redacts street and mobile fields, not words that only contain them", () => {
+        const output = SecretRedaction.redact({
+            rua: "Rua A, 10",
+            nomeRua: "Rua A",
+            userMobile: "+55 11 91234-5678",
+            february: "2",
+            automobile: "car"
         }) as Record<string, unknown>;
 
-        expect(output.Accept).toBe("application/json");
-        expect(output.cep).toBe("[REDACTED]");
-        expect(output.user_cep).toBe("[REDACTED]");
-        expect(output.cepDestino).toBe("[REDACTED]");
+        expect(output.rua).toBe("[REDACTED]");
+        expect(output.nomeRua).toBe("[REDACTED]");
+        expect(output.userMobile).toBe("[REDACTED]");
+        expect(output.february).toBe("2");
+        expect(output.automobile).toBe("car");
     });
 
     it("honors per-logger disabled redaction without mutating global state", () => {
