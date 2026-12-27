@@ -11,9 +11,20 @@ import type { SecretRedactor } from "./redaction/SecretRedactor";
 const MAX_DEPTH = 10;
 
 /**
- * Maximum characters scanned in a single string value.
+ * Longest string the redactors scan in one pass. Longer text is cut into
+ * pieces of at most this size first (see `redactLongText`), never skipped.
  */
 const MAX_VALUE_SCAN_CHARS = 8 * 1024;
+
+/**
+ * Characters a long line is cut on before scanning. None of them appears inside
+ * a value a built-in redactor matches (bearer tokens, JWTs, keys, emails, card
+ * and document numbers), and the capture group keeps them in the output. `=`
+ * only ends a bearer token as padding, which stays visible and is not secret.
+ * Parentheses, `:` and spaces are left out because phone numbers, card numbers,
+ * `x-access-token:` and `Bearer <token>` use them.
+ */
+const LONG_LINE_DELIMITERS = /(['"`,;{}[\]<>&?|=])/;
 
 /**
  * Redaction placeholder for sensitive object fields.
@@ -111,10 +122,76 @@ export namespace SecretRedaction {
         }
 
         if (text.length > MAX_VALUE_SCAN_CHARS) {
-            return text;
+            return redactLongText(text, profile);
         }
 
         return applyValueRedactors(text, profile);
+    }
+
+    /**
+     * Redacts a string longer than {@link MAX_VALUE_SCAN_CHARS} piece by piece.
+     *
+     * Returning a long string unscanned leaked a bearer token to Loki: the dump
+     * of an HTTP client error is about 11 KB. The scan limit exists because a
+     * redactor such as the email one gets quadratic on a long run with no `@`,
+     * so the text is cut into pieces that fit the limit instead: whole lines
+     * grouped up to the limit, and a longer line cut on characters no built-in
+     * redactor matches across. A run still over the limit, with none of those
+     * characters (a pasted blob, base64), is left as is, as before: scanning it
+     * is what hung the logger on a 90 KB FAQ paste.
+     *
+     * @param text String longer than the scan limit.
+     * @param profile Per-logger redaction profile.
+     * @returns Redacted string.
+     */
+    function redactLongText(text: string, profile: LoggerRedactionProfile): string {
+        const output: string[] = [];
+        let chunk = "";
+
+        for (const line of text.split(/(?<=\n)/)) {
+            if (line.length > MAX_VALUE_SCAN_CHARS) {
+                if (chunk !== "") {
+                    output.push(applyValueRedactors(chunk, profile));
+                    chunk = "";
+                }
+
+                output.push(redactLongLine(line, profile));
+                continue;
+            }
+
+            if (chunk.length + line.length > MAX_VALUE_SCAN_CHARS) {
+                output.push(applyValueRedactors(chunk, profile));
+                chunk = "";
+            }
+
+            chunk += line;
+        }
+
+        if (chunk !== "") {
+            output.push(applyValueRedactors(chunk, profile));
+        }
+
+        return output.join("");
+    }
+
+    /**
+     * Redacts one line longer than {@link MAX_VALUE_SCAN_CHARS}.
+     *
+     * @param line Line longer than the scan limit.
+     * @param profile Per-logger redaction profile.
+     * @returns Redacted line.
+     */
+    function redactLongLine(line: string, profile: LoggerRedactionProfile): string {
+        return line
+            .split(LONG_LINE_DELIMITERS)
+            .map((piece) => {
+                if (piece.length > MAX_VALUE_SCAN_CHARS) {
+                    return piece;
+                }
+
+                return applyValueRedactors(piece, profile);
+            })
+            .join("");
     }
 
     /**
@@ -136,14 +213,14 @@ export namespace SecretRedaction {
             return text;
         }
 
-        if (text.length > MAX_VALUE_SCAN_CHARS) {
-            return text;
-        }
-
         const redactor = profile.redactors.find((entry) => entry.id === redactorId);
 
         if (!redactor) {
             throw new Error(`Unknown secret redactor id: ${redactorId}`);
+        }
+
+        if (text.length > MAX_VALUE_SCAN_CHARS) {
+            return redactLongText(text, { ...profile, redactors: [redactor] });
         }
 
         return redactor.redactString(text);
@@ -190,6 +267,16 @@ export namespace SecretRedaction {
             return value;
         }
 
+        if (value instanceof Error) {
+            if (visited.has(value)) {
+                return "[CIRCULAR_REFERENCE]";
+            }
+
+            visited.add(value);
+
+            return redactError(value, depth, visited, profile);
+        }
+
         if (Array.isArray(value)) {
             if (visited.has(value)) {
                 return "[CIRCULAR_REFERENCE]";
@@ -226,6 +313,50 @@ export namespace SecretRedaction {
     }
 
     /**
+     * Copies an error with its message, stack and own fields redacted.
+     *
+     * The copy is still an `Error`, so `%O` and `%s` print the class name and
+     * the stack as before. A plain object copy would drop them, because
+     * `message` and `stack` are not enumerable.
+     *
+     * @param error Error to copy.
+     * @param depth Current recursion depth.
+     * @param visited Cycle detection set.
+     * @param profile Per-logger redaction profile.
+     * @returns Redacted error copy.
+     */
+    function redactError(
+        error: Error,
+        depth: number,
+        visited: WeakSet<object>,
+        profile: LoggerRedactionProfile
+    ): Error {
+        const copy = new Error(redactString(error.message, profile));
+        const hidden: PropertyDescriptor = { writable: true, configurable: true, enumerable: false };
+
+        Object.defineProperty(copy, "name", { ...hidden, value: error.name });
+        Object.defineProperty(copy, "stack", {
+            ...hidden,
+            value: error.stack === undefined ? undefined : redactString(error.stack, profile)
+        });
+
+        if (error.cause !== undefined) {
+            Object.defineProperty(copy, "cause", { ...hidden, value: redact(error.cause, depth + 1, visited, profile) });
+        }
+
+        for (const [key, entry] of Object.entries(error)) {
+            const value = isSensitiveFieldName(key.toLowerCase(), profile)
+                ? REDACTED_TEXT
+                : redact(entry, depth + 1, visited, profile);
+
+            // Own enumerable field, like on the original, so `%O` prints it
+            Object.defineProperty(copy, key, { value, writable: true, configurable: true, enumerable: true });
+        }
+
+        return copy;
+    }
+
+    /**
      * Checks if a value contains sensitive data without redacting.
      *
      * @param value The value to inspect.
@@ -253,8 +384,9 @@ export namespace SecretRedaction {
         }
 
         if (typeof value === "string") {
+            // Same answer redactString would give, instead of "clean" for anything long
             if (value.length > MAX_VALUE_SCAN_CHARS) {
-                return false;
+                return redactLongText(value, profile) !== value;
             }
 
             return profile.redactors.some((redactor) => redactor.mayContainSensitive(value));

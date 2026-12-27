@@ -75,13 +75,16 @@ export namespace Logger {
         });
 
         const sharedParts = [
+            // Redact the args before any interpolation. winston's splat() formats
+            // %O with the raw args, so an HTTP client error printed its request
+            // headers, Authorization included, before any redaction ran.
+            SecretRedaction.redactSplatArgsFormat(redactionProfile),
             winston.format.splat(),
             winston.format((info) => {
                 info.label = label;
                 return info;
             })(),
             CustomSplat.customSplatFormat({ colors: true, redaction: redactionProfile }),
-            SecretRedaction.redactSplatArgsFormat(redactionProfile),
             SecretRedaction.redactMessageFormat(redactionProfile),
             LoggerLokiRouting.lokiRoutePromotionFormat(label, hasRemote),
             LoggerLokiRouting.lokiFallbackMessageFormat()
