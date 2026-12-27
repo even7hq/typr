@@ -25,7 +25,8 @@ export const SENSITIVE_FIELD_PATTERNS: RegExp[] = [
     /phone/,
     /telefone/,
     /celular/,
-    /mobile/,
+    // Not inside "automobile"
+    /(?<!auto)mobile/,
     /email/,
     /e-mail/,
     /ssn/,
@@ -54,17 +55,11 @@ export const SENSITIVE_FIELD_PATTERNS: RegExp[] = [
     /address/,
     /endereco/,
     /street/,
-    /rua/,
-    /city/,
-    /cidade/,
-    /state/,
-    /estado/,
-    /zip/,
-    /zipcode/,
-    // "cep" at the start of the key or after a separator: a bare /cep/ also
-    // matched "accept" and masked the Accept header of every HTTP error
-    /(^|[^a-z])cep/,
-    /postal[_-]?code/,
+    // Not inside "february", "truant" or "truancy". The key is lowercased, so an
+    // anchor would also miss "nomeRua"
+    /(?<![bt])rua/,
+    // City, state and CEP (zip, postal code) are not masked: they do not identify
+    // a person on their own and are needed to read address and delivery logs
     /x[_-]?api[_-]?key/,
     /session[_-]?fingerprint/,
     /x[_-]?proxygon/
