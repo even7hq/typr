@@ -33,6 +33,20 @@ describe("SecretRedaction", () => {
         expect(output.name).toBe("ok");
     });
 
+    it("redacts CEP fields and keeps the Accept header", () => {
+        const output = SecretRedaction.redact({
+            Accept: "application/json",
+            cep: "01001-000",
+            user_cep: "01001-000",
+            cepDestino: "01001-000"
+        }) as Record<string, unknown>;
+
+        expect(output.Accept).toBe("application/json");
+        expect(output.cep).toBe("[REDACTED]");
+        expect(output.user_cep).toBe("[REDACTED]");
+        expect(output.cepDestino).toBe("[REDACTED]");
+    });
+
     it("honors per-logger disabled redaction without mutating global state", () => {
         SecretRedaction.setEnabled(true);
 
