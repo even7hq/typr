@@ -74,9 +74,9 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
     private readonly backlogFlushIntervalMs: number;
     private readonly nodeId: string | null;
     /**
-     * WAL store, opened in a worker thread; resolves once the schema exists.
+     * Whether the last attempt to open the WAL store failed; used to warn once per outage.
      */
-    private readonly store: Promise<LogWalDatabase>;
+    private walOpenFailing = false;
     private readonly pending: ReadableLogRecord[] = [];
     private exportTimer: ReturnType<typeof setInterval> | null = null;
     private backlogTimer: ReturnType<typeof setInterval> | null = null;
@@ -114,10 +114,6 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
         this.maxAttempts = options.wal.maxAttempts;
         this.backlogFlushIntervalMs = options.wal.backlogFlushIntervalMs;
         this.nodeId = options.nodeId ?? null;
-        this.store = LogWalDatabase.open(options.wal.dbPath);
-
-        // Every use awaits the store and handles its failure; this only avoids an unhandled rejection
-        this.store.catch(() => undefined);
 
         this.exportTimer = setInterval(() => {
             void this.flushPendingExport().catch(() => undefined);
@@ -131,7 +127,8 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
 
         this.backlogTimer.unref?.();
 
-        // Fills the gauge in the background; a failed open leaves it unknown until the next refresh
+        // Opens the store and fills the gauge in the background. A failed open is reported by
+        // getStore() and retried by the next flush, which leaves the gauge unknown until then.
         void this.refreshBacklogGauge().catch(() => undefined);
     }
 
@@ -164,7 +161,7 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
      * @returns Resolved when work settles.
      */
     forceFlush(): Promise<void> {
-        return this.flushPendingExport().then(() => this.flushBacklog());
+        return this.drainPendingExport().then(() => this.flushBacklog());
     }
 
     /**
@@ -185,7 +182,7 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
             this.backlogTimer = null;
         }
 
-        return this.flushPendingExport()
+        return this.drainPendingExport()
             .then(() => this.flushBacklog())
             .then(() => this.exporter.shutdown());
     }
@@ -205,7 +202,7 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
      * @returns Pending WAL rows.
      */
     async getBacklogCountForTests(): Promise<number> {
-        const store = await this.store;
+        const store = await this.getStore();
 
         return store.countPending(LogWalStream.OTLP_LOGS);
     }
@@ -236,12 +233,56 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
     }
 
     /**
+     * Returns the WAL store, opening it again when the last open failed or its worker died.
+     * {@link LogWalDatabase.open} caches a healthy store, so this is cheap on the hot path.
+     *
+     * @returns The open store.
+     * @throws When the store cannot be opened; a process warning is emitted once per outage.
+     */
+    private async getStore(): Promise<LogWalDatabase> {
+        try {
+            const store = await LogWalDatabase.open(this.wal.dbPath);
+
+            this.walOpenFailing = false;
+
+            return store;
+        } catch (err) {
+            // The logger cannot log its own WAL failure, so it goes to Node's warning channel (stderr)
+            if (!this.walOpenFailing) {
+                this.walOpenFailing = true;
+                process.emitWarning(
+                    `OTLP log WAL at ${this.wal.dbPath} could not be opened; logs whose export fails are dropped until it opens: ${String(err)}`,
+                    { code: "TYPR_LOGGER_WAL_OPEN_FAILED" }
+                );
+            }
+
+            throw err;
+        }
+    }
+
+    /**
+     * Exports every record queued when the call starts, one batch at a time, waiting for an
+     * export already in flight. Bounded by the queue size at the start, so a busy emitter
+     * cannot keep a flush running forever.
+     *
+     * @returns Nothing.
+     */
+    private async drainPendingExport(): Promise<void> {
+        let rounds = Math.ceil(this.pending.length / this.batchSize) + 1;
+
+        while (rounds > 0 && (this.pending.length > 0 || this.exportInFlight)) {
+            await this.flushPendingExport();
+            rounds -= 1;
+        }
+    }
+
+    /**
      * Refreshes the in-memory backlog gauge from SQLite.
      *
      * @returns Nothing.
      */
     private async refreshBacklogGauge(): Promise<void> {
-        const store = await this.store;
+        const store = await this.getStore();
 
         this.knownBacklog = await store.countPending(LogWalStream.OTLP_LOGS);
     }
@@ -380,7 +421,7 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
         });
 
         try {
-            const store = await this.store;
+            const store = await this.getStore();
 
             await store.insertBatch(rows);
 
@@ -421,7 +462,7 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
      * @returns Nothing.
      */
     private async runFlushBacklog(): Promise<void> {
-        const store = await this.store;
+        const store = await this.getStore();
         const now = new Date().toISOString();
         const dueEntries = await store.findDue(LogWalStream.OTLP_LOGS, now, 100);
 
