@@ -213,11 +213,16 @@ describe("OtlpLogWalExportProcessor", () => {
 
         expect(warning).toHaveBeenCalledTimes(1);
 
-        // Once the directory exists, the same processor persists again
+        // Once the directory exists and the reopen backoff passed, the same processor persists again
         fs.unlinkSync(parent);
         fs.mkdirSync(parent);
+
+        const realNow = Date.now();
+        const clock = vi.spyOn(Date, "now").mockReturnValue(realNow + 6000);
+
         processor.onEmit(createTestLogRecord(), context.active());
         await processor.flushPendingForTests();
+        clock.mockRestore();
 
         expect(await processor.getBacklogCountForTests()).toBe(1);
 
@@ -228,6 +233,178 @@ describe("OtlpLogWalExportProcessor", () => {
             recursive: true,
             force: true
         });
+    });
+
+    it("does not reopen the WAL on every batch while it cannot be opened", async () => {
+        const parent = createTempDbPath();
+        dbPaths.push(parent);
+        fs.writeFileSync(parent, "");
+
+        vi.spyOn(process, "emitWarning").mockImplementation(() => undefined);
+        const openSpy = vi.spyOn(LogWalDatabase, "open");
+        const wal = resolveLogWalOptions({ dbPath: path.join(parent, "wal.db") });
+
+        if (!wal) {
+            throw new Error("expected WAL options");
+        }
+
+        const processor = new OtlpLogWalExportProcessor(createExporter(() => ExportResultCode.FAILED), { wal });
+
+        for (let i = 0; i < 3; i++) {
+            processor.onEmit(createTestLogRecord(), context.active());
+            await expect(processor.flushPendingForTests()).rejects.toThrow();
+        }
+
+        // One attempt for the first failure; the next batches reuse that error inside the backoff
+        expect(openSpy).toHaveBeenCalledTimes(1);
+
+        vi.restoreAllMocks();
+    });
+
+    it("shuts the exporter down even when the WAL cannot be opened", async () => {
+        const parent = createTempDbPath();
+        dbPaths.push(parent);
+        fs.writeFileSync(parent, "");
+
+        vi.spyOn(process, "emitWarning").mockImplementation(() => undefined);
+        const exporterShutdown = vi.fn(() => Promise.resolve());
+        const exporter: LogRecordExporter = {
+            export: (_records, resultCallback) => {
+                resultCallback({ code: ExportResultCode.FAILED });
+            },
+            shutdown: exporterShutdown
+        };
+
+        const wal = resolveLogWalOptions({ dbPath: path.join(parent, "wal.db") });
+
+        if (!wal) {
+            throw new Error("expected WAL options");
+        }
+
+        const processor = new OtlpLogWalExportProcessor(exporter, { wal });
+
+        processor.onEmit(createTestLogRecord(), context.active());
+
+        // The first failure (the WAL open) is the one reported
+        await expect(processor.shutdown()).rejects.toThrow();
+        expect(exporterShutdown).toHaveBeenCalledTimes(1);
+
+        vi.restoreAllMocks();
+    });
+
+    it("keeps a batch exactly once when the worker dies after committing it", async () => {
+        const dbPath = createTempDbPath();
+        dbPaths.push(dbPath);
+
+        const store = await LogWalDatabase.open(dbPath);
+        const realInsert = store.insertBatch.bind(store);
+
+        // Commit, then kill the worker and report failure: the processor cannot know it committed
+        vi.spyOn(store, "insertBatch").mockImplementationOnce(async (rows) => {
+            await realInsert(rows);
+            await store["db"]["worker"].terminate();
+            await new Promise((resolve) => {
+                setTimeout(resolve, 50);
+            });
+
+            throw new Error("sqlite worker exited with code 1");
+        });
+
+        const wal = resolveLogWalOptions({ dbPath });
+
+        if (!wal) {
+            throw new Error("expected WAL options");
+        }
+
+        const processor = new OtlpLogWalExportProcessor(createExporter(() => ExportResultCode.FAILED), { wal });
+
+        for (let i = 0; i < 3; i++) {
+            processor.onEmit(createTestLogRecord(), context.active());
+        }
+
+        await processor.flushPendingForTests();
+
+        expect(await processor.getBacklogCountForTests()).toBe(3);
+
+        vi.restoreAllMocks();
+        await processor.shutdown();
+    });
+
+    it("keeps a batch when the worker dies before committing it", async () => {
+        const dbPath = createTempDbPath();
+        dbPaths.push(dbPath);
+
+        const store = await LogWalDatabase.open(dbPath);
+
+        vi.spyOn(store, "insertBatch").mockImplementationOnce(async () => {
+            await store["db"]["worker"].terminate();
+            await new Promise((resolve) => {
+                setTimeout(resolve, 50);
+            });
+
+            throw new Error("sqlite worker exited with code 1");
+        });
+
+        const wal = resolveLogWalOptions({ dbPath });
+
+        if (!wal) {
+            throw new Error("expected WAL options");
+        }
+
+        const processor = new OtlpLogWalExportProcessor(createExporter(() => ExportResultCode.FAILED), { wal });
+
+        for (let i = 0; i < 3; i++) {
+            processor.onEmit(createTestLogRecord(), context.active());
+        }
+
+        await processor.flushPendingForTests();
+
+        expect(await processor.getBacklogCountForTests()).toBe(3);
+
+        vi.restoreAllMocks();
+        await processor.shutdown();
+    });
+
+    it("does not count a WAL cleanup failure after a successful retry as an export failure", async () => {
+        const dbPath = createTempDbPath();
+        dbPaths.push(dbPath);
+
+        let shouldFail = true;
+        const exporter = createExporter(() => (shouldFail ? ExportResultCode.FAILED : ExportResultCode.SUCCESS));
+        const wal = resolveLogWalOptions({ dbPath });
+
+        if (!wal) {
+            throw new Error("expected WAL options");
+        }
+
+        // One counted failure opens the circuit, so a miscounted cleanup failure would show up
+        const processor = new OtlpLogWalExportProcessor(exporter, {
+            wal,
+            circuitBreaker: {
+                failureThreshold: 2,
+                openDurationMs: 60_000
+            }
+        });
+
+        processor.onEmit(createTestLogRecord(), context.active());
+        await processor.flushPendingForTests();
+
+        shouldFail = false;
+
+        const store = await LogWalDatabase.open(dbPath);
+
+        vi.spyOn(store, "deleteByIds").mockRejectedValueOnce(new Error("disk I/O error"));
+
+        await expect(processor.flushBacklogForTests()).rejects.toThrow("disk I/O error");
+        expect(processor.isCircuitOpenForTests()).toBe(false);
+
+        // The row was not marked as another failed attempt
+        const [row] = await store.findDue(LogWalStream.OTLP_LOGS, new Date(Date.now() + 60_000).toISOString(), 10);
+
+        expect(row.attempts).toBe(0);
+
+        vi.restoreAllMocks();
+        await processor.shutdown();
     });
 
     it("exports every queued record on forceFlush, one batch at a time", async () => {
