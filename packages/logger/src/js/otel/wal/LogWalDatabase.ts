@@ -57,7 +57,8 @@ export class LogWalDatabase {
 
     /**
      * Opens or reuses a database for the given absolute path.
-     * Concurrent callers for the same path share one open in flight.
+     * Concurrent callers for the same path share one open in flight. A store whose worker
+     * died is dropped and opened again, so the WAL recovers without restarting the process.
      *
      * @param dbPath Absolute SQLite file path.
      * @returns Shared instance for that path.
@@ -67,7 +68,18 @@ export class LogWalDatabase {
         const existing = LogWalDatabase.instances.get(resolved);
 
         if (existing) {
-            return existing;
+            return existing.then((store) => {
+                if (!store.db.isClosed()) {
+                    return store;
+                }
+
+                // Only the first caller that notices the dead store evicts it; the rest reuse its new open
+                if (LogWalDatabase.instances.get(resolved) === existing) {
+                    LogWalDatabase.instances.delete(resolved);
+                }
+
+                return LogWalDatabase.open(resolved);
+            });
         }
 
         const created = LogWalDatabase.create(resolved);
