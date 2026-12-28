@@ -73,7 +73,10 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
     private readonly maxAttempts: number;
     private readonly backlogFlushIntervalMs: number;
     private readonly nodeId: string | null;
-    private readonly store: LogWalDatabase;
+    /**
+     * WAL store, opened in a worker thread; resolves once the schema exists.
+     */
+    private readonly store: Promise<LogWalDatabase>;
     private readonly pending: ReadableLogRecord[] = [];
     private exportTimer: ReturnType<typeof setInterval> | null = null;
     private backlogTimer: ReturnType<typeof setInterval> | null = null;
@@ -113,6 +116,9 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
         this.nodeId = options.nodeId ?? null;
         this.store = LogWalDatabase.open(options.wal.dbPath);
 
+        // Every use awaits the store and handles its failure; this only avoids an unhandled rejection
+        this.store.catch(() => undefined);
+
         this.exportTimer = setInterval(() => {
             void this.flushPendingExport().catch(() => undefined);
         }, this.flushIntervalMs);
@@ -125,7 +131,8 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
 
         this.backlogTimer.unref?.();
 
-        this.refreshBacklogGauge();
+        // Fills the gauge in the background; a failed open leaves it unknown until the next refresh
+        void this.refreshBacklogGauge().catch(() => undefined);
     }
 
     /**
@@ -197,8 +204,10 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
      *
      * @returns Pending WAL rows.
      */
-    getBacklogCountForTests(): number {
-        return this.store.countPending(LogWalStream.OTLP_LOGS);
+    async getBacklogCountForTests(): Promise<number> {
+        const store = await this.store;
+
+        return store.countPending(LogWalStream.OTLP_LOGS);
     }
 
     /**
@@ -231,16 +240,18 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
      *
      * @returns Nothing.
      */
-    private refreshBacklogGauge(): void {
-        this.knownBacklog = this.store.countPending(LogWalStream.OTLP_LOGS);
+    private async refreshBacklogGauge(): Promise<void> {
+        const store = await this.store;
+
+        this.knownBacklog = await store.countPending(LogWalStream.OTLP_LOGS);
     }
 
     /**
      * @returns Whether the persisted backlog is at cap.
      */
-    private isBacklogFull(): boolean {
+    private async isBacklogFull(): Promise<boolean> {
         if (this.knownBacklog === null) {
-            this.refreshBacklogGauge();
+            await this.refreshBacklogGauge();
         }
 
         return this.knownBacklog !== null && this.knownBacklog >= this.wal.maxBacklogEntries;
@@ -341,7 +352,7 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
             return;
         }
 
-        if (this.isBacklogFull()) {
+        if (await this.isBacklogFull()) {
             return;
         }
 
@@ -369,12 +380,14 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
         });
 
         try {
-            this.store.insertBatch(rows);
+            const store = await this.store;
+
+            await store.insertBatch(rows);
 
             if (this.knownBacklog !== null) {
                 this.knownBacklog += rows.length;
             } else {
-                this.refreshBacklogGauge();
+                await this.refreshBacklogGauge();
             }
         } catch (err) {
             if (!isSqliteBusyError(err)) {
@@ -408,11 +421,12 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
      * @returns Nothing.
      */
     private async runFlushBacklog(): Promise<void> {
+        const store = await this.store;
         const now = new Date().toISOString();
-        const dueEntries = this.store.findDue(LogWalStream.OTLP_LOGS, now, 100);
+        const dueEntries = await store.findDue(LogWalStream.OTLP_LOGS, now, 100);
 
         if (dueEntries.length === 0) {
-            this.refreshBacklogGauge();
+            await this.refreshBacklogGauge();
             return;
         }
 
@@ -423,7 +437,7 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
             const maxAttempts = entry.maxAttempts ?? this.maxAttempts;
 
             if (attempts >= maxAttempts) {
-                this.store.deleteById(entry.id);
+                await store.deleteById(entry.id);
 
                 if (this.knownBacklog !== null && this.knownBacklog > 0) {
                     this.knownBacklog -= 1;
@@ -437,7 +451,7 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
 
                 retryBatch.push({ id: entry.id, entry, record });
             } catch {
-                this.store.deleteById(entry.id);
+                await store.deleteById(entry.id);
 
                 if (this.knownBacklog !== null && this.knownBacklog > 0) {
                     this.knownBacklog -= 1;
@@ -446,12 +460,12 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
         }
 
         if (retryBatch.length === 0) {
-            this.refreshBacklogGauge();
+            await this.refreshBacklogGauge();
             return;
         }
 
         if (this.isCircuitOpen()) {
-            this.refreshBacklogGauge();
+            await this.refreshBacklogGauge();
             return;
         }
 
@@ -462,13 +476,13 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
 
             if (result.code === ExportResultCode.SUCCESS) {
                 this.recordExportSuccess();
-                this.store.deleteByIds(retryBatch.map((item) => item.id));
+                await store.deleteByIds(retryBatch.map((item) => item.id));
 
                 if (this.knownBacklog !== null) {
                     this.knownBacklog = Math.max(0, this.knownBacklog - retryBatch.length);
                 }
 
-                this.refreshBacklogGauge();
+                await this.refreshBacklogGauge();
                 return;
             }
 
@@ -483,7 +497,7 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
             const nextAttempts = attempts + 1;
 
             if (nextAttempts >= maxAttempts) {
-                this.store.deleteById(item.id);
+                await store.deleteById(item.id);
 
                 if (this.knownBacklog !== null && this.knownBacklog > 0) {
                     this.knownBacklog -= 1;
@@ -492,10 +506,10 @@ export class OtlpLogWalExportProcessor implements LogRecordProcessor {
                 continue;
             }
 
-            this.store.updateRetry(item.id, nextAttempts, computeNextRetryAt(nextAttempts));
+            await store.updateRetry(item.id, nextAttempts, computeNextRetryAt(nextAttempts));
         }
 
-        this.refreshBacklogGauge();
+        await this.refreshBacklogGauge();
     }
 }
 

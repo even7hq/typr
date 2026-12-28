@@ -2,10 +2,8 @@ import fs from "fs";
 import path from "path";
 import { randomUUID } from "node:crypto";
 
-import type Database from "better-sqlite3";
-import BetterSqlite3 from "better-sqlite3";
-
 import type { LogWalStream } from "./LogWalStream";
+import { SqliteWorkerConnection } from "./SqliteWorkerConnection";
 
 /**
  * One row in `wal_entries`.
@@ -38,19 +36,33 @@ export interface LogWalInsertRow {
 
 /**
  * SQLite-backed store for OTLP log WAL rows (one file per path).
+ *
+ * The better-sqlite3 connection lives in a worker thread ({@link SqliteWorkerConnection}),
+ * so every method is asynchronous and the logging path never blocks the event loop on
+ * SQLite I/O.
  */
 export class LogWalDatabase {
-    private static readonly instances = new Map<string, LogWalDatabase>();
+    private static readonly instances = new Map<string, Promise<LogWalDatabase>>();
 
-    private readonly db: Database.Database;
+    private readonly db: SqliteWorkerConnection;
+
+    /**
+     * Wraps an open connection; use {@link LogWalDatabase.open}.
+     *
+     * @param db Open worker connection.
+     */
+    private constructor(db: SqliteWorkerConnection) {
+        this.db = db;
+    }
 
     /**
      * Opens or reuses a database for the given absolute path.
+     * Concurrent callers for the same path share one open in flight.
      *
      * @param dbPath Absolute SQLite file path.
      * @returns Shared instance for that path.
      */
-    static open(dbPath: string): LogWalDatabase {
+    static open(dbPath: string): Promise<LogWalDatabase> {
         const resolved = path.resolve(dbPath);
         const existing = LogWalDatabase.instances.get(resolved);
 
@@ -58,9 +70,14 @@ export class LogWalDatabase {
             return existing;
         }
 
-        const created = new LogWalDatabase(resolved);
+        const created = LogWalDatabase.create(resolved);
 
         LogWalDatabase.instances.set(resolved, created);
+
+        // A failed open is not cached, so the next caller tries again
+        created.catch(() => {
+            LogWalDatabase.instances.delete(resolved);
+        });
 
         return created;
     }
@@ -70,27 +87,45 @@ export class LogWalDatabase {
      *
      * @returns Nothing.
      */
-    static closeAllForTests(): void {
-        for (const instance of LogWalDatabase.instances.values()) {
-            instance.db.close();
-        }
+    static async closeAllForTests(): Promise<void> {
+        const opened = await Promise.allSettled(LogWalDatabase.instances.values());
 
         LogWalDatabase.instances.clear();
+
+        for (const result of opened) {
+            if (result.status === "fulfilled") {
+                await result.value.db.close();
+            }
+        }
     }
 
     /**
+     * Opens the file in a worker thread and creates the schema when missing.
+     *
      * @param dbPath Absolute SQLite file path.
+     * @returns The ready store.
      */
-    private constructor(dbPath: string) {
+    private static async create(dbPath: string): Promise<LogWalDatabase> {
         const dir = path.dirname(dbPath);
 
         if (!fs.existsSync(dir)) {
             fs.mkdirSync(dir, { recursive: true });
         }
 
-        this.db = new BetterSqlite3(dbPath);
-        this.db.pragma("journal_mode = WAL");
-        this.ensureSchema();
+        const connection = await SqliteWorkerConnection.open(dbPath, {
+            pragmas: ["journal_mode = WAL"]
+        });
+
+        const store = new LogWalDatabase(connection);
+
+        try {
+            await store.ensureSchema();
+        } catch (err) {
+            await connection.close();
+            throw err;
+        }
+
+        return store;
     }
 
     /**
@@ -98,8 +133,8 @@ export class LogWalDatabase {
      *
      * @returns Nothing.
      */
-    private ensureSchema(): void {
-        this.db.exec(`
+    private async ensureSchema(): Promise<void> {
+        await this.db.exec(`
             CREATE TABLE IF NOT EXISTS wal_entries (
                 id TEXT PRIMARY KEY NOT NULL,
                 stream TEXT NOT NULL,
@@ -123,12 +158,13 @@ export class LogWalDatabase {
      * @param stream WAL stream id.
      * @returns Row count.
      */
-    countPending(stream: LogWalStream): number {
-        const row = this.db.prepare(
-            "SELECT COUNT(*) AS total FROM wal_entries WHERE stream = ? AND nextRetryAt IS NOT NULL"
-        ).get(stream) as { total: number };
+    async countPending(stream: LogWalStream): Promise<number> {
+        const rows = await this.db.all<{ total: number }>(
+            "SELECT COUNT(*) AS total FROM wal_entries WHERE stream = ? AND nextRetryAt IS NOT NULL",
+            [stream]
+        );
 
-        return row.total;
+        return rows[0].total;
     }
 
     /**
@@ -137,22 +173,25 @@ export class LogWalDatabase {
      * @param rows Rows to insert.
      * @returns Nothing.
      */
-    insertBatch(rows: LogWalInsertRow[]): void {
+    async insertBatch(rows: LogWalInsertRow[]): Promise<void> {
         if (rows.length === 0) {
             return;
         }
 
-        const insert = this.db.prepare(`
+        const insertSql = `
             INSERT INTO wal_entries (
                 id, stream, kind, at, nodeId, payload, attempts, maxAttempts, nextRetryAt
             ) VALUES (
                 @id, @stream, @kind, @at, @nodeId, @payload, @attempts, @maxAttempts, @nextRetryAt
             )
-        `);
+        `;
 
-        const run = this.db.transaction((batch: LogWalInsertRow[]) => {
-            for (const entry of batch) {
-                insert.run({
+        // One worker round trip and one SQLite transaction for the whole batch
+        await this.db.transaction(rows.map((entry) => {
+            return {
+                sql: insertSql,
+
+                params: {
                     id: randomUUID(),
                     stream: entry.stream,
                     kind: entry.kind,
@@ -162,11 +201,9 @@ export class LogWalDatabase {
                     attempts: entry.attempts,
                     maxAttempts: entry.maxAttempts,
                     nextRetryAt: entry.nextRetryAt
-                });
-            }
-        });
-
-        run(rows);
+                }
+            };
+        }));
     }
 
     /**
@@ -177,14 +214,14 @@ export class LogWalDatabase {
      * @param limit Maximum rows.
      * @returns Due entries.
      */
-    findDue(stream: LogWalStream, nowIso: string, limit: number): LogWalEntryRow[] {
-        return this.db.prepare(`
+    findDue(stream: LogWalStream, nowIso: string, limit: number): Promise<LogWalEntryRow[]> {
+        return this.db.all<LogWalEntryRow>(`
             SELECT id, stream, kind, at, nodeId, payload, attempts, maxAttempts, nextRetryAt
             FROM wal_entries
             WHERE stream = ? AND nextRetryAt IS NOT NULL AND nextRetryAt <= ?
             ORDER BY at ASC
             LIMIT ?
-        `).all(stream, nowIso, limit) as LogWalEntryRow[];
+        `, [stream, nowIso, limit]);
     }
 
     /**
@@ -193,14 +230,14 @@ export class LogWalDatabase {
      * @param ids Row ids.
      * @returns Nothing.
      */
-    deleteByIds(ids: string[]): void {
+    async deleteByIds(ids: string[]): Promise<void> {
         if (ids.length === 0) {
             return;
         }
 
         const placeholders = ids.map(() => "?").join(", ");
 
-        this.db.prepare(`DELETE FROM wal_entries WHERE id IN (${placeholders})`).run(...ids);
+        await this.db.run(`DELETE FROM wal_entries WHERE id IN (${placeholders})`, ids);
     }
 
     /**
@@ -209,8 +246,8 @@ export class LogWalDatabase {
      * @param id Row id.
      * @returns Nothing.
      */
-    deleteById(id: string): void {
-        this.db.prepare("DELETE FROM wal_entries WHERE id = ?").run(id);
+    async deleteById(id: string): Promise<void> {
+        await this.db.run("DELETE FROM wal_entries WHERE id = ?", [id]);
     }
 
     /**
@@ -221,9 +258,10 @@ export class LogWalDatabase {
      * @param nextRetryAt Next retry ISO timestamp.
      * @returns Nothing.
      */
-    updateRetry(id: string, attempts: number, nextRetryAt: string): void {
-        this.db.prepare(
-            "UPDATE wal_entries SET attempts = ?, nextRetryAt = ? WHERE id = ?"
-        ).run(attempts, nextRetryAt, id);
+    async updateRetry(id: string, attempts: number, nextRetryAt: string): Promise<void> {
+        await this.db.run(
+            "UPDATE wal_entries SET attempts = ?, nextRetryAt = ? WHERE id = ?",
+            [attempts, nextRetryAt, id]
+        );
     }
 }
