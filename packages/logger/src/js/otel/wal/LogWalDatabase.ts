@@ -1,6 +1,5 @@
 import fs from "fs";
 import path from "path";
-import { randomUUID } from "node:crypto";
 
 import type { LogWalStream } from "./LogWalStream";
 import { SqliteWorkerConnection } from "./SqliteWorkerConnection";
@@ -24,6 +23,10 @@ export interface LogWalEntryRow {
  * Input for inserting a WAL row.
  */
 export interface LogWalInsertRow {
+    /**
+     * Row id chosen by the caller, so a retried insert of the same batch is idempotent.
+     */
+    id: string;
     stream: LogWalStream;
     kind: string;
     at: string;
@@ -141,6 +144,15 @@ export class LogWalDatabase {
     }
 
     /**
+     * Tells whether the worker behind this store closed or died; every call then rejects.
+     *
+     * @returns True when the store can no longer run statements.
+     */
+    isClosed(): boolean {
+        return this.db.isClosed();
+    }
+
+    /**
      * Creates tables and indexes when missing.
      *
      * @returns Nothing.
@@ -180,7 +192,8 @@ export class LogWalDatabase {
     }
 
     /**
-     * Inserts many rows in one transaction.
+     * Inserts many rows in one transaction. Rows whose id already exists are skipped, so the
+     * same batch can be sent again when it is unknown whether the first attempt committed.
      *
      * @param rows Rows to insert.
      * @returns Nothing.
@@ -191,7 +204,7 @@ export class LogWalDatabase {
         }
 
         const insertSql = `
-            INSERT INTO wal_entries (
+            INSERT OR IGNORE INTO wal_entries (
                 id, stream, kind, at, nodeId, payload, attempts, maxAttempts, nextRetryAt
             ) VALUES (
                 @id, @stream, @kind, @at, @nodeId, @payload, @attempts, @maxAttempts, @nextRetryAt
@@ -204,7 +217,7 @@ export class LogWalDatabase {
                 sql: insertSql,
 
                 params: {
-                    id: randomUUID(),
+                    id: entry.id,
                     stream: entry.stream,
                     kind: entry.kind,
                     at: entry.at,
