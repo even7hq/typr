@@ -5,10 +5,11 @@ import type { LogRecordExporter, ReadableLogRecord } from "@opentelemetry/sdk-lo
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { resolveDefaultLogWalDbPath, resolveLogWalOptions } from "../../src/js/otel/wal/LogWalConfig";
 import { LogWalDatabase } from "../../src/js/otel/wal/LogWalDatabase";
+import { LogWalStream } from "../../src/js/otel/wal/LogWalStream";
 import { OtlpLogWalExportProcessor } from "../../src/js/otel/wal/OtlpLogWalExportProcessor";
 import { resolveLogWalFromEnv } from "../../src/js/otel/TelemetryConfig";
 
@@ -167,6 +168,101 @@ describe("OtlpLogWalExportProcessor", () => {
         ]);
 
         expect(first).toBe(second);
+    });
+
+    it("opens the store again after its worker dies", async () => {
+        const dbPath = createTempDbPath();
+        dbPaths.push(dbPath);
+
+        const first = await LogWalDatabase.open(dbPath);
+
+        await first["db"]["worker"].terminate();
+
+        // The exit event lands on the next turns of the event loop
+        await new Promise((resolve) => {
+            setTimeout(resolve, 50);
+        });
+
+        const second = await LogWalDatabase.open(dbPath);
+
+        expect(second).not.toBe(first);
+        expect(await second.countPending(LogWalStream.OTLP_LOGS)).toBe(0);
+    });
+
+    it("recovers persistence after the WAL could not be opened, warning once", async () => {
+        const parent = createTempDbPath();
+        dbPaths.push(parent);
+        fs.writeFileSync(parent, "");
+
+        const dbPath = path.join(parent, "wal.db");
+        const warning = vi.spyOn(process, "emitWarning").mockImplementation(() => undefined);
+        const exporter = createExporter(() => ExportResultCode.FAILED);
+        const wal = resolveLogWalOptions({ dbPath });
+
+        if (!wal) {
+            throw new Error("expected WAL options");
+        }
+
+        const processor = new OtlpLogWalExportProcessor(exporter, { wal });
+
+        // A regular file where the WAL directory should be: every open fails
+        processor.onEmit(createTestLogRecord(), context.active());
+        await expect(processor.flushPendingForTests()).rejects.toThrow();
+        processor.onEmit(createTestLogRecord(), context.active());
+        await expect(processor.flushPendingForTests()).rejects.toThrow();
+
+        expect(warning).toHaveBeenCalledTimes(1);
+
+        // Once the directory exists, the same processor persists again
+        fs.unlinkSync(parent);
+        fs.mkdirSync(parent);
+        processor.onEmit(createTestLogRecord(), context.active());
+        await processor.flushPendingForTests();
+
+        expect(await processor.getBacklogCountForTests()).toBe(1);
+
+        warning.mockRestore();
+        await processor.shutdown();
+        await LogWalDatabase.closeAllForTests();
+        fs.rmSync(parent, {
+            recursive: true,
+            force: true
+        });
+    });
+
+    it("exports every queued record on forceFlush, one batch at a time", async () => {
+        const dbPath = createTempDbPath();
+        dbPaths.push(dbPath);
+
+        let exported = 0;
+        const exporter: LogRecordExporter = {
+            export: (records, resultCallback) => {
+                exported += records.length;
+                resultCallback({ code: ExportResultCode.SUCCESS });
+            },
+            shutdown: () => Promise.resolve()
+        };
+
+        const wal = resolveLogWalOptions({ dbPath });
+
+        if (!wal) {
+            throw new Error("expected WAL options");
+        }
+
+        const processor = new OtlpLogWalExportProcessor(exporter, {
+            wal,
+            batchSize: 2
+        });
+
+        for (let i = 0; i < 5; i++) {
+            processor.onEmit(createTestLogRecord(), context.active());
+        }
+
+        await processor.forceFlush();
+
+        expect(exported).toBe(5);
+
+        await processor.shutdown();
     });
 
     it("rejects the open when the WAL path cannot be created", async () => {

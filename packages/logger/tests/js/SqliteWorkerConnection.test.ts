@@ -90,6 +90,31 @@ describe("SqliteWorkerConnection", () => {
         await expect(closing.all("SELECT 1")).rejects.toThrow(/is closed/);
     });
 
+    it("rejects a bind that cannot cross to the worker and keeps the connection usable", async () => {
+        connection = await SqliteWorkerConnection.open(":memory:");
+
+        // Functions cannot be structured-cloned, so postMessage throws before the worker sees the request
+        await expect(connection.all("SELECT ? AS value", [() => 1])).rejects.toThrow(/could not be cloned/);
+
+        expect(connection["pending"].size).toBe(0);
+        await expect(connection.all("SELECT ? AS value", [7])).resolves.toEqual([{ value: 7 }]);
+    });
+
+    it("reports closed after the worker dies", async () => {
+        connection = await SqliteWorkerConnection.open(":memory:");
+
+        expect(connection.isClosed()).toBe(false);
+
+        await connection["worker"].terminate();
+
+        // The exit event lands on the next turns of the event loop
+        await new Promise((resolve) => {
+            setTimeout(resolve, 50);
+        });
+
+        expect(connection.isClosed()).toBe(true);
+    });
+
     it("fails pending calls when the worker dies", async () => {
         connection = await SqliteWorkerConnection.open(":memory:");
 
