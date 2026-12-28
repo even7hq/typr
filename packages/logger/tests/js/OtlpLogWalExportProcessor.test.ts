@@ -60,8 +60,8 @@ describe("LogWalConfig", () => {
 describe("OtlpLogWalExportProcessor", () => {
     const dbPaths: string[] = [];
 
-    afterEach(() => {
-        LogWalDatabase.closeAllForTests();
+    afterEach(async () => {
+        await LogWalDatabase.closeAllForTests();
 
         for (const dbPath of dbPaths) {
             if (fs.existsSync(dbPath)) {
@@ -98,12 +98,12 @@ describe("OtlpLogWalExportProcessor", () => {
         processor.onEmit(createTestLogRecord(), context.active());
         await processor.flushPendingForTests();
 
-        expect(processor.getBacklogCountForTests()).toBe(1);
+        expect(await processor.getBacklogCountForTests()).toBe(1);
 
         shouldFail = false;
         await processor.flushBacklogForTests();
 
-        expect(processor.getBacklogCountForTests()).toBe(0);
+        expect(await processor.getBacklogCountForTests()).toBe(0);
 
         await processor.shutdown();
     });
@@ -127,10 +127,55 @@ describe("OtlpLogWalExportProcessor", () => {
         processor.onEmit(createTestLogRecord(), context.active());
         await processor.flushPendingForTests();
 
-        expect(processor.getBacklogCountForTests()).toBe(1);
+        expect(await processor.getBacklogCountForTests()).toBe(1);
         expect(processor.isCircuitOpenForTests()).toBe(true);
 
         await processor.shutdown();
+    });
+
+    it("keeps every row of a batch persisted in one transaction", async () => {
+        const dbPath = createTempDbPath();
+        dbPaths.push(dbPath);
+
+        const exporter = createExporter(() => ExportResultCode.FAILED);
+        const wal = resolveLogWalOptions({ dbPath });
+
+        if (!wal) {
+            throw new Error("expected WAL options");
+        }
+
+        const processor = new OtlpLogWalExportProcessor(exporter, { wal });
+
+        for (let i = 0; i < 5; i++) {
+            processor.onEmit(createTestLogRecord(), context.active());
+        }
+
+        await processor.flushPendingForTests();
+
+        expect(await processor.getBacklogCountForTests()).toBe(5);
+
+        await processor.shutdown();
+    });
+
+    it("shares one store per path across processors opened at the same time", async () => {
+        const dbPath = createTempDbPath();
+        dbPaths.push(dbPath);
+
+        const [first, second] = await Promise.all([
+            LogWalDatabase.open(dbPath),
+            LogWalDatabase.open(dbPath)
+        ]);
+
+        expect(first).toBe(second);
+    });
+
+    it("rejects the open when the WAL path cannot be created", async () => {
+        const blocker = createTempDbPath();
+        dbPaths.push(blocker);
+        fs.writeFileSync(blocker, "");
+
+        // A regular file where the parent directory should be makes mkdir fail
+        await expect(LogWalDatabase.open(path.join(blocker, "nested", "wal.db"))).rejects.toThrow();
     });
 });
 
