@@ -187,9 +187,10 @@ export class SqliteWorkerConnection {
      * @throws {@link SqliteWorkerError} If better-sqlite3 cannot be loaded or the file cannot be opened.
      */
     public static async open(filename: string, options: SqliteWorkerOpenOptions = {}): Promise<SqliteWorkerConnection> {
-        const connection = new SqliteWorkerConnection(filename);
-        // Resolved here, from this package, because the eval'd worker has no module anchor of its own
+        // Resolved here, from this package, because the eval'd worker has no module anchor of its own.
+        // Resolved before the worker starts, so a missing addon throws without leaving a thread behind.
         const modulePath = require.resolve("better-sqlite3");
+        const connection = new SqliteWorkerConnection(filename);
 
         try {
             await connection.request("open", {
@@ -262,6 +263,15 @@ export class SqliteWorkerConnection {
     }
 
     /**
+     * Tells whether the connection was closed or its worker died; every call then rejects.
+     *
+     * @returns True when no more statements can run on this connection.
+     */
+    public isClosed(): boolean {
+        return this.closed;
+    }
+
+    /**
      * Closes the database and stops the worker. Safe to call more than once.
      *
      * @returns Nothing.
@@ -304,11 +314,23 @@ export class SqliteWorkerConnection {
                 this.worker.ref();
             }
 
-            this.worker.postMessage({
-                ...payload,
-                id,
-                op
-            });
+            try {
+                this.worker.postMessage({
+                    ...payload,
+                    id,
+                    op
+                });
+            } catch (err) {
+                // A bind that cannot be cloned (DataCloneError) never reaches the worker: forget the
+                // request so the worker goes back to unref() and does not keep the process alive
+                this.pending.delete(id);
+
+                if (this.pending.size === 0) {
+                    this.worker.unref();
+                }
+
+                reject(err);
+            }
         });
     }
 
